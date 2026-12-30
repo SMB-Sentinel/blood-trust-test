@@ -1,0 +1,189 @@
+namespace runner
+
+priv const HELP: str = "Usage: build/trust [--suite fixtures/suite.json] [--adapter ./build/mock] [--profile control] [--seed 7] [--case ID] [--json]\nOnly run trusted local mock adapters. Exit 0 pass, 1 finding, 2 input or infrastructure error.\n"
+
+priv struct Options {
+    suite: str = "fixtures/suite.json", adapter: str = "./build/mock", profile: str = "control",
+    seed: u64 = 7, only: str = "", json: bool = false,
+}
+
+priv fn path_ok(s: str) -> bool {
+    if s.is_empty() || s.len() > 512 || s.starts_with("-") { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if !(c >= 65 && c <= 90 || c >= 97 && c <= 122 || c >= 48 && c <= 57
+             || c == 95 || c == 45 || c == 46 || c == 47) { return false }
+    }
+    true
+}
+
+priv fn parse(args: Vec<str>) -> Option<Options> {
+    let opt = Options {}
+    let seen = Set.new<str>()
+    let i = 0
+    while i < args.len() {
+        let key = args[i]
+        if !seen.insert(key.clone()) { return .None }
+        i += 1
+        if key == "--json" { opt.json = true
+            continue
+        }
+        if i >= args.len() { return .None }
+        let value = args[i]
+        i += 1
+        if key == "--suite" && path_ok(value) { opt.suite = value.clone() }
+        else if key == "--adapter" && path_ok(value) && value.contains("/") { opt.adapter = value.clone() }
+        else if key == "--profile" && trust.identifier(value) { opt.profile = value.clone() }
+        else if key == "--case" && trust.identifier(value) { opt.only = value.clone() }
+        else if key == "--seed" { opt.seed = std.num.parse_u64(value) ?? { return .None } }
+        else { return .None }
+    }
+    .Some(move opt)
+}
+
+@derive(std.Json)
+priv struct CaseResult {
+    id: str, title: str, replay: str, elapsed_us: u64 = 0, steps: u64 = 0,
+    findings: Vec<trust.Finding>,
+}
+
+@derive(std.Json)
+priv struct Report {
+    version: u64 = 1, runner: str = "0.1.0", blood: str = "0.0.28", seed: u64,
+    adapter: str, profile: str, suite: str, elapsed_us: u64 = 0,
+    executed: u64 = 0, skipped: u64 = 0, failed: u64 = 0,
+    counts: trust.Counts, cases: Vec<CaseResult>,
+}
+
+priv fn execute(opt: Options, policy: trust.Policy, c: trust.Scenario, mut counts: trust.Counts) -> CaseResult
+    needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
+    let t = std.perf.now_ns()
+    let replay = "build/trust --adapter ${opt.adapter} --profile ${opt.profile} --suite ${opt.suite} --seed ${opt.seed} --case ${c.id}"
+    let result = CaseResult { id: c.id.clone(), title: c.title.clone(), replay, findings: [] }
+    let temp = std.r#test.TempDir.with_prefix("trust-")?
+    defer { std.r#test.TempDir.close_quiet(move temp) }
+    let dir = temp.path()
+    let stage = "reset"
+    try {
+        let _ = transact(opt, dir, policy, stage, [])?
+        let state = trust.initial(policy)
+        stage = "observe"
+        let first = observe(opt, dir, policy)?
+        trust.inspect(policy, state, first, 0, mut counts, mut result.findings)
+        let recovering = false
+        for step in c.steps {
+            if !result.findings.is_empty() { break }
+            result.steps += 1
+            stage = "apply"
+            let attempts = try transact(opt, dir, policy, stage, step.actions)
+            stage = "observe"
+            let got = observe(opt, dir, policy)?
+            let .Ok(outcomes) = attempts else {
+                // Even an invalid reply can follow a durable effect. Never retry it.
+                let expected = trust.project(state, step)
+                trust.inspect(policy, expected, got, result.steps, mut counts, mut result.findings)
+                stage = "apply"
+                let .Err(err) = attempts else { break }
+                fail err
+            }
+            let recoveries = counts.recovery
+            state = trust.assess(policy, state, step, outcomes, got, result.steps, mut counts, mut result.findings)
+            if recovering && counts.recovery == recoveries && !result.findings.is_empty() { counts.recovery += 1 }
+            for action in step.actions {
+                if action.fault != "none" || action.op == "restart" || action.op == "recover" { recovering = true }
+            }
+        }
+    } catch {
+        BadAdapter { reason } => {
+            counts.protocol_errors += 1
+            trust.record(mut result.findings, result.steps, "adapter.$stage", "valid v1 response", reason)
+        },
+    }
+    result.elapsed_us = (std.perf.now_ns() - t) / 1000
+    result
+}
+
+priv fn summary(report: Report) -> str {
+    let passed = report.executed - report.failed
+    let msg = "${report.profile} · $passed of ${report.executed} scenarios passed, ${report.skipped} skipped in ${report.elapsed_us / 1000} ms.\n"
+    for c in report.cases {
+        if c.findings.is_empty() { continue }
+        msg.push("FAIL  ${c.id} — ${c.title}\n")
+        for f in c.findings {
+            msg.push("  Step ${f.step}  ${f.rule}  expected ${f.expected}, observed ${f.observed}\n")
+        }
+        msg.push("  Replay  ${c.replay}\n")
+    }
+    let n = report.counts
+    msg.push("${n.correct_approvals} correct approvals, ${n.correct_rejections} correct rejections, ${n.incorrect_approvals} wrong approvals, ${n.incorrect_rejections} wrong rejections.\n")
+    msg.push("${n.duplicates} duplicates, ${n.financial} financial violations, ${n.concurrent_failures} failing contention windows out of ${n.concurrent}, ${n.protocol_errors} adapter errors.\n")
+    msg
+}
+
+priv fn run(opt: Options) -> u8
+    needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed } {
+    let t = std.perf.now_ns()
+    let meta = std.sys.Fs.lstat(opt.suite)?
+    if meta.kind != std.sys.FileKind.File || meta.len > 1048576 {
+        std.sys.Stdio.eprintln("Use a regular JSON suite up to 1 MiB.")
+        return 2
+    }
+    let src = std.sys.Fs.read_text(opt.suite)?
+    let suite = try {
+        std.json.decode<trust.Suite>(src)?
+    } catch {
+        bad => { std.sys.Stdio.eprintln("Invalid JSON suite at byte ${bad.offset()}.")
+            return 2
+        },
+    }
+    if suite.generate {
+        let .Some(c) = trust.generate(suite.policy, opt.seed) else {
+            std.sys.Stdio.eprintln("No suitable order for generation.")
+            return 2
+        }
+        suite.scenarios.push(c)
+    }
+    let error = trust.validate(suite)
+    if !error.is_empty() {
+        std.sys.Stdio.eprintln(error)
+        return 2
+    }
+    let report = Report { seed: opt.seed, adapter: opt.adapter.clone(), profile: opt.profile.clone(),
+                          suite: opt.suite.clone(), counts: trust.Counts {}, cases: [] }
+    for c in suite.scenarios {
+        if !opt.only.is_empty() && c.id != opt.only {
+            report.skipped += 1
+            continue
+        }
+        let result = execute(opt, suite.policy, c, mut report.counts)?
+        report.executed += 1
+        if !result.findings.is_empty() { report.failed += 1 }
+        report.cases.push(move result)
+    }
+    if report.executed == 0 {
+        std.sys.Stdio.eprintln("No matching scenario.")
+        return 2
+    }
+    report.elapsed_us = (std.perf.now_ns() - t) / 1000
+    if opt.json { std.sys.Stdio.write_out("${std.json.encode(report)}\n")? }
+    else { std.sys.Stdio.write_out(summary(report))? }
+    if report.counts.protocol_errors != 0 { return 2 }
+    if report.failed > 0 { 1 } else { 0 }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Fs, std.sys.Process } {
+    let args = std.os.args()
+    if args.len() == 1 && args[0] == "--help" {
+        std.sys.Stdio.write_out(HELP) ?? { return 2 }
+        return 0
+    }
+    let .Some(opt) = parse(args) else {
+        std.sys.Stdio.eprintln(HELP)
+        return 2
+    }
+    run(opt) ?? {
+        std.sys.Stdio.eprintln("Cannot read the suite, create a temporary directory or write the report.")
+        2
+    }
+}

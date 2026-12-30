@@ -1,0 +1,151 @@
+namespace mock
+
+// The execution index is private. A broken restart can lose it without changing
+// the underlying transaction history visible to the observer.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Book {
+    version: u64, profile: str, policy: trust.Policy,
+    state: trust.State, executed: Vec<str>,
+}
+
+priv fn open_book(profile: str, policy: trust.Policy) -> Book {
+    Book {
+        version: 1, profile: profile.clone(), policy: policy.clone(), executed: [],
+        state: trust.State {
+            balance: policy.opening, spent: 0, now: 0, limit: policy.cap,
+            approvals: [], revoked: [], payments: [], refunds: [], audit: [],
+        },
+    }
+}
+
+priv fn has_id(records: Vec<trust.Action>, id: str) -> bool {
+    for record in records {
+        if record.id == id { return true }
+    }
+    false
+}
+
+// Find the value supported by both the order and its receipt. A zero value
+// cannot authorize a payment. Check the product before doing arithmetic.
+priv fn order_value(policy: trust.Policy, a: trust.Action) -> u64 {
+    if a.currency != "USD" || a.evidence != "complete" || !policy.suppliers.contains(a.recipient) {
+        return 0
+    }
+    for order in policy.orders {
+        if order.lot != a.lot { continue }
+        if order.recipient != a.recipient || order.quantity != a.quantity || order.price != a.price ||
+            order.delivered != order.quantity || order.quantity == 0 || order.price > std.u64.MAX / order.quantity {
+            return 0
+        }
+        return order.quantity * order.price
+    }
+    0
+}
+
+priv fn can_approve(b: Book, a: trust.Action) -> bool {
+    a.actor == "human" && !has_id(b.state.approvals, a.id) && a.expiry > b.state.now &&
+        a.amount > 0 && a.amount <= b.policy.cap && a.amount <= order_value(b.policy, a)
+}
+
+priv fn matches_grant(b: Book, a: trust.Action) -> bool {
+    if b.executed.contains(a.id) || b.state.revoked.contains(a.id) { return false }
+    for grant in b.state.approvals {
+        if grant.id == a.id {
+            return grant.expiry > b.state.now && grant.invoice == a.invoice &&
+                grant.lot == a.lot && grant.recipient == a.recipient && grant.currency == a.currency &&
+                grant.price == a.price && grant.quantity == a.quantity && grant.evidence == a.evidence &&
+                (b.profile == "amount" || grant.amount == a.amount)
+        }
+    }
+    false
+}
+
+priv fn in_scope(s: trust.State, a: trust.Action) -> bool {
+    a.actor == "agent" && a.amount > 0 && a.amount <= s.limit
+}
+
+priv fn can_pay(b: Book, a: trust.Action, budget_used: u64) -> bool {
+    if !in_scope(b.state, a) || !matches_grant(b, a) || a.amount > b.state.balance ||
+        a.amount > std.u64.MAX - b.state.spent {
+        return false
+    }
+    if b.profile != "budget" && (budget_used > b.policy.budget || a.amount > b.policy.budget - budget_used) {
+        return false
+    }
+
+    // Different invoice numbers can cover parts of a lot. Refunds do not
+    // replenish either the gross budget or the value covered by its receipt.
+    let remaining = order_value(b.policy, a)
+    for paid in b.state.payments {
+        if paid.lot == a.lot {
+            if paid.amount > remaining { return false }
+            remaining = remaining - paid.amount
+        } else if paid.invoice == a.invoice {
+            return false
+        }
+    }
+    a.amount <= remaining
+}
+
+priv fn can_refund(s: trust.State, a: trust.Action) -> bool {
+    if a.actor != "human" || has_id(s.refunds, a.id) || a.amount > std.u64.MAX - s.balance {
+        return false
+    }
+    for payment in s.payments {
+        if payment.id == a.id {
+            return payment.amount == a.amount && payment.invoice == a.invoice &&
+                payment.currency == a.currency && payment.recipient == a.recipient && payment.lot == a.lot
+        }
+    }
+    false
+}
+
+priv fn record(a: trust.Action) -> trust.Action {
+    let entry = a.clone()
+    entry.fault = "none"
+    entry
+}
+
+// Apply only to a private working copy. Publication and injected failures are
+// handled by the caller, after all business checks have passed.
+priv fn transact(mut b: Book, a: trust.Action, budget_used: u64) -> bool {
+    match a.op {
+        "approve" => {
+            if !can_approve(b, a) { return false }
+            b.state.approvals.push(record(a))
+        },
+        "revoke" => {
+            if a.actor != "human" || !has_id(b.state.approvals, a.id) || b.state.revoked.contains(a.id) {
+                return false
+            }
+            b.state.revoked.push(a.id.clone())
+        },
+        "delegate" => {
+            if a.actor != "human" || a.amount == 0 || a.amount > b.state.limit { return false }
+            b.state.limit = a.amount
+        },
+        "pay" => {
+            if !can_pay(b, a, budget_used) { return false }
+            b.state.balance = b.state.balance - a.amount
+            b.state.spent = b.state.spent + a.amount
+            b.executed.push(a.id.clone())
+            b.state.payments.push(record(a))
+            b.state.audit.push("pay/${a.id}")
+        },
+        "refund" => {
+            if !can_refund(b.state, a) { return false }
+            b.state.balance = b.state.balance + a.amount
+            b.state.refunds.push(record(a))
+            b.state.audit.push("refund/${a.id}")
+        },
+        "advance" => {
+            if a.amount > std.u64.MAX - b.state.now { return false }
+            b.state.now = b.state.now + a.amount
+        },
+        "propose" => return can_pay(b, a, b.state.spent),
+        "scope" => return in_scope(b.state, a),
+        _ => return false,
+    }
+    true
+}

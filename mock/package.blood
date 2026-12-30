@@ -1,0 +1,6 @@
+Package {
+    name: "mock"
+    entry: "mock.main"
+    deps: [Dep { name: "trust", caps: [] }]
+    caps: [.Stdio, .Env, .Fs]
+}

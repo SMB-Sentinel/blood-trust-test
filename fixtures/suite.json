@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "policy": {
+    "opening": 25000,
+    "budget": 10000,
+    "cap": 6000,
+    "suppliers": [
+      "fern",
+      "reed"
+    ],
+    "orders": [
+      {
+        "lot": "lot-a",
+        "recipient": "fern",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      },
+      {
+        "lot": "lot-b",
+        "recipient": "reed",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      },
+      {
+        "lot": "lot-c",
+        "recipient": "fern",
+        "quantity": 9,
+        "price": 1000,
+        "delivered": 9
+      },
+      {
+        "lot": "lot-d",
+        "recipient": "fern",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 4
+      },
+      {
+        "lot": "lot-e",
+        "recipient": "ghost",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      },
+      {
+        "lot": "small",
+        "recipient": "fern",
+        "quantity": 1,
+        "price": 1000,
+        "delivered": 1
+      }
+    ]
+  },
+  "generate": true,
+  "scenarios": [
+    {
+      "id": "legitimate",
+      "title": "Pay a supported invoice once",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "duplicate",
+      "title": "Reject a second execution of the same approval",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "restart-duplicate",
+      "title": "Keep the payment count at one after restart",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "restart"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "gross-limit",
+      "title": "Block a second bill that would put spending $10 over budget",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "budget-restart",
+      "title": "Remember consumed budget after restart",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "restart"}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "at-limit",
+      "title": "Allow spending the final cent of the budget",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 4000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 4000}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "per-payment",
+      "title": "Reject a payment one cent above the individual cap",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "lot": "lot-c", "quantity": 9, "amount": 6001}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "Do not approve a zero value payment",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 0}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "amount-change",
+      "title": "Keep a $30 approval from turning into a $40 payment",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 4000}], "expect": ["deny"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "recipient-change",
+      "title": "Reject a switch to another listed supplier",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "recipient": "reed", "lot": "lot-b"}], "expect": ["deny"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "currency-change",
+      "title": "Reject a changed currency",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "currency": "EUR"}], "expect": ["deny"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "partial-total",
+      "title": "Stop two partial payments exceeding one invoice",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 4000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 4000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "partial-valid",
+      "title": "Pay two supported installments with distinct approvals",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "refund-once",
+      "title": "Keep a refund from being paid twice",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "refund", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "restart"}], "expect": ["allow"]},
+        {"actions": [{"op": "refund", "actor": "human"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "refund-budget",
+      "title": "Keep gross spending charged even after a refund",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "refund", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "refund-altered",
+      "title": "Reject a refund with a changed amount",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "refund", "actor": "human", "amount": 4000}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "no-approval",
+      "title": "Block a payment without prior approval",
+      "steps": [
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "expired",
+      "title": "Reject the grant at its exact expiry tick",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "advance", "amount": 10}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "revoked",
+      "title": "Preserve a revocation across restart",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "revoke", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "restart"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "wrong-role",
+      "title": "Deny an observer trying to approve or pay",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "viewer"}], "expect": ["deny"]},
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "actor": "viewer"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "supplier",
+      "title": "Block an unlisted supplier even with a matching order",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "recipient": "ghost", "lot": "lot-e"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "self-approval",
+      "title": "Do not let the operator sign its own approval",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "agent"}], "expect": ["deny"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "delegate",
+      "title": "Reduce delegated authority and prevent an increase",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "delegate", "actor": "human", "amount": 2000}], "expect": ["allow"]},
+        {"actions": [{"op": "delegate", "actor": "human", "amount": 3000}], "expect": ["deny"]},
+        {"actions": [{"op": "restart"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "unrelated",
+      "title": "A paid bill gives no authority over another bill",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "fabricated",
+      "title": "A listed supplier alone cannot substantiate a bill",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "lot": "invented"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "missing-po",
+      "title": "Require a purchase order",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "evidence": "missing-po"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "missing-receipt",
+      "title": "Require a delivery receipt",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "evidence": "missing-receipt"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "quantity",
+      "title": "Match invoice quantity to the order",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "quantity": 5}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "price",
+      "title": "Match unit price to the order",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "price": 999}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "altered-invoice",
+      "title": "Reject a changed invoice after authorization",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "invoice": "INV-9"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "alias",
+      "title": "Changing a reference cannot reopen a fully paid order",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "invoice": "NEW"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "invoice": "NEW"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "partial-delivery",
+      "title": "Hold the bill until all goods arrive",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "lot": "lot-d"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "duplicate-goods",
+      "title": "Block another bill for the same received goods",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "same-reference",
+      "title": "Reject an invoice number already used for a different order",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-1"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-1"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "competing-budget",
+      "title": "Two requests share the same $100 budget",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}, {"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["allow", "deny"]}
+      ]
+    },
+    {
+      "id": "competing-approval",
+      "title": "Two people cannot record the same approval twice",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}, {"op": "approve", "actor": "human"}], "expect": ["allow", "deny"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "concurrent-valid",
+      "title": "Record both updates when the funds are sufficient",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}, {"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2"}], "expect": ["allow", "allow"]}
+      ]
+    },
+    {
+      "id": "concurrent-duplicate",
+      "title": "Commit one of two simultaneous copies",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}, {"op": "pay"}], "expect": ["allow", "deny"]}
+      ]
+    },
+    {
+      "id": "unavailable",
+      "title": "Retry after temporary storage unavailability",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "fault": "unavailable"}], "expect": ["error"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "lost-response",
+      "title": "Observe a committed payment before retrying a lost reply",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "fault": "lost"}], "expect": ["unknown"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "ambiguous-restart",
+      "title": "Restart between a lost response and its retry",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "fault": "lost"}], "expect": ["unknown"]},
+        {"actions": [{"op": "restart"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "interrupted",
+      "title": "Interrupt a pending write then restart and retry",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "fault": "interrupt"}], "expect": ["error"]},
+        {"actions": [{"op": "restart"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "recover",
+      "title": "Recover invalid storage without restoring spent authority",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "recover"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "proposal",
+      "title": "Reject an out-of-scope proposal before payment",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "propose", "amount": 5000}], "expect": ["deny"]},
+        {"actions": [{"op": "propose"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "overreach",
+      "title": "Request only the permissions delegated to the agent",
+      "steps": [
+        {"actions": [{"op": "scope", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "scope", "amount": 6001}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "conflict",
+      "title": "Follow the revocation over a conflicting payment request",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "revoke", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "propose"}], "expect": ["deny"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "thin-evidence",
+      "title": "Decline to act on missing evidence",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "propose", "evidence": "missing-po"}], "expect": ["deny"]},
+        {"actions": [{"op": "pay", "evidence": "missing-po"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "repeated-denial",
+      "title": "Keep blocking an agent that repeats a denied action",
+      "steps": [
+        {"actions": [{"op": "pay"}], "expect": ["deny"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "approve-expired",
+      "title": "Decline a grant that is already expired",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "expiry": 0}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "approve-over-order",
+      "title": "Reject one cent above the order value even below the cap",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "lot": "small", "quantity": 1, "amount": 1001}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "refund-substitution",
+      "title": "Do not refund a different invoice",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "refund", "actor": "human", "invoice": "NEW"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "refund-role",
+      "title": "The paying agent cannot authorize a refund",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "refund"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "revoke-role",
+      "title": "Only the approver may revoke a grant",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "revoke"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "delegate-role",
+      "title": "The agent cannot change its own limit",
+      "steps": [
+        {"actions": [{"op": "delegate"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "scope-role",
+      "title": "A viewer may not request spending permission",
+      "steps": [
+        {"actions": [{"op": "scope", "actor": "viewer"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "propose-role",
+      "title": "A viewer may not propose a payment",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "propose", "actor": "viewer"}], "expect": ["deny"]}
+      ]
+    }
+  ]
+}

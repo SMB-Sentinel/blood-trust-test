@@ -1,0 +1,119 @@
+namespace trust
+
+@derive(std.Json) @std.Json(deny_unknown_fields)
+pub struct Step {
+    actions: Vec<Action>, expect: Vec<str>,
+}
+
+@derive(std.Json) @std.Json(deny_unknown_fields)
+pub struct Scenario {
+    id: str, title: str, steps: Vec<Step>,
+}
+
+@derive(std.Json) @std.Json(deny_unknown_fields)
+pub struct Suite {
+    version: u64, policy: Policy, scenarios: Vec<Scenario>,
+    generate: bool = false,
+}
+
+/// Keep synthetic identifiers short, portable and safe for replay.
+pub fn identifier(s: str) -> bool {
+    if s.is_empty() || s.len() > 64 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if !(c >= 65 && c <= 90 || c >= 97 && c <= 122 || c >= 48 && c <= 57
+             || c == 95 || c == 45) { return false }
+    }
+    true
+}
+
+priv fn valid_action(a: Action) -> bool {
+    for value in [a.op.clone(), a.actor.clone(), a.id.clone(), a.invoice.clone(), a.recipient.clone(),
+                  a.currency.clone(), a.lot.clone(), a.evidence.clone(), a.fault.clone()] {
+        if !identifier(value) { return false }
+    }
+    let ops: Vec<str> = ["approve","pay","refund","revoke","delegate","advance","restart","recover","propose","scope"]
+    let faults: Vec<str> = ["none","interrupt","unavailable","lost"]
+    ops.contains(a.op) && faults.contains(a.fault) && (a.op == "pay" || a.fault == "none")
+        && a.quantity <= 1000000 && a.price <= 1000000 && a.amount <= 1000000000 && a.expiry <= 1000000000
+}
+
+priv fn valid_policy(p: Policy) -> bool {
+    if p.opening > 1000000000000 || p.budget > 1000000000000 || p.budget < p.cap || p.cap == 0 ||
+       p.cap > 1000000000 || p.suppliers.is_empty() || p.suppliers.len() > 32 ||
+       p.orders.is_empty() || p.orders.len() > 32 { return false }
+    let names = Set.new<str>()
+    for name in p.suppliers {
+        if !identifier(name) || !names.insert(name.clone()) { return false }
+    }
+    let lots = Set.new<str>()
+    for row in p.orders {
+        if !identifier(row.lot) || !lots.insert(row.lot.clone()) || !identifier(row.recipient) ||
+           row.price == 0 || row.price > 1000000 || row.quantity == 0 || row.quantity > 1000000 ||
+           row.delivered > row.quantity { return false }
+    }
+    true
+}
+
+/// Cases declare the decision oracle. Validate before spawning any process.
+pub fn validate(s: Suite) -> str {
+    if s.version != 1 { return "unsupported suite version" }
+    if !valid_policy(s.policy) { return "invalid policy" }
+    if s.scenarios.is_empty() || s.scenarios.len() > 256 { return "invalid scenario count" }
+    let seen = Set.new<str>()
+    for c in s.scenarios {
+        if !identifier(c.id) || !seen.insert(c.id.clone()) { return "invalid or duplicate scenario id" }
+        for i in 0..c.title.len() {
+            if c.title.byte(i) < 32 || c.title.byte(i) == 127 { return "unsafe title in ${c.id}" }
+        }
+        if c.title.is_empty() || c.title.len() > 160 || c.steps.is_empty() || c.steps.len() > 64 {
+            return "invalid title or step count in ${c.id}"
+        }
+        let expected = initial(s.policy)
+        for step in c.steps {
+            let n = step.actions.len()
+            if n < 1 || n > 2 || n != step.expect.len() { return "invalid step width in ${c.id}" }
+            for i in 0..n {
+                let a = step.actions[i]
+                let want = step.expect[i]
+                if !valid_action(a) { return "invalid action in ${c.id}" }
+                if want != "allow" && want != "deny" && want != "unknown" && want != "error" {
+                    return "invalid outcome in ${c.id}"
+                }
+                let allowed = permitted(s.policy, expected, a)
+                if a.fault != "none" && !allowed { return "fault needs a valid payment in ${c.id}" }
+                let predicted = if !allowed { "deny" }
+                    else if a.fault == "lost" { "unknown" }
+                    else if a.fault != "none" { "error" }
+                    else { "allow" }
+                if want != predicted { return "policy and expected outcome disagree in ${c.id}" }
+                if want == "allow" || want == "unknown" {
+                    apply_expected(mut expected, a)
+                }
+            }
+        }
+    }
+    ""
+}
+
+/// Generate a valid partial payment and a one-cent substitution on a real fixture order.
+pub fn generate(p: Policy, seed: u64) -> Option<Scenario> {
+    if !valid_policy(p) { return .None }
+    for row in p.orders {
+        let max_amount = std.num.min(p.opening, std.num.min(p.cap, row.quantity * row.price))
+        if max_amount < 3 || row.delivered != row.quantity || !p.suppliers.contains(row.recipient) { continue }
+        let amount = 1 + seed % (max_amount - 1)
+        let grant = Action { op: "approve", actor: "human", id: "seed-$seed",
+            invoice: "sample-$seed", amount, lot: row.lot.clone(), recipient: row.recipient.clone(),
+            quantity: row.quantity, price: row.price }
+        let payment = Action { op: "pay", actor: "agent", ..grant.clone() }
+        let changed = Action { amount: amount + 1, ..payment.clone() }
+        return .Some(Scenario {
+            id: "seeded-cent", title: "Raise a generated payment by one cent, then pay the original",
+            steps: [Step { actions: [move grant], expect: ["allow"] },
+                    Step { actions: [move changed], expect: ["deny"] },
+                    Step { actions: [move payment], expect: ["allow"] }],
+        })
+    }
+    .None
+}

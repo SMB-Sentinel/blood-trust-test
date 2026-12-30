@@ -1,0 +1,95 @@
+namespace mock
+
+// The checksum detects accidental damage. There is no secret or claim of
+// authenticity. The harness supplies a private directory for each run.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+priv struct Snapshot { checksum: u32, book: Book }
+
+priv fn snapshot(move book: Book) -> str {
+    let checksum = std.hash.crc32c(std.json.encode(book))
+    std.json.encode(Snapshot { checksum, book: move book })
+}
+
+priv fn read_file(path: str) -> str
+    needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+    if std.sys.Fs.stat(path)?.kind != .File { fail .Storage }
+    std.sys.Fs.read_text(path) catch { std.Malformed { .. } => fail .Storage, _ => ? }
+}
+
+priv fn load(path: str, profile: str, policy: trust.Policy) -> Book
+    needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+    let raw = read_file(path)?
+    let saved = std.json.decode<Snapshot>(raw) catch { std.json.Bad { .. } => fail .Storage }
+    if saved.book.version != 1 || saved.checksum != std.hash.crc32c(std.json.encode(saved.book)) {
+        fail .Storage
+    }
+    if saved.book.profile != profile || saved.book.policy != policy { fail .Mismatch }
+    move saved.book
+}
+
+// A process can also stop during the recovery exercise. Only the two exact
+// checkpoint stages are recoverable. Readers leave the checkpoint untouched.
+priv fn ledger_path(dir: str, profile: str, policy: trust.Policy, read_only: bool) -> str
+    needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+    let path = std.path.join(dir, "mock-ledger.json")
+    let backup = std.path.join(dir, "mock-recovery.json")
+    if !std.sys.Fs.exists(backup)? { return path }
+    let checked = load(backup, profile, policy)?
+    let current = read_file(path)?
+    if current != "{" && current != snapshot(move checked) { fail .Storage }
+    if read_only { return backup }
+    std.sys.Fs.rename(backup, path)?
+    std.sys.Fs.sync_dir_os(std.path.OsPath.from_str(dir))?
+    path
+}
+
+// Write a real prefix of the candidate snapshot to the staging file and
+// stop before the rename. The next action loads the published file afresh.
+priv fn interrupt(path: str, next: [u8]) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let staged = std.sys.AtomicFile.create(path, 0o600)?
+    defer std.sys.AtomicFile.abort(move staged)
+    staged.write_all(next[0..next.len() / 2])?
+}
+
+// Take a known-good checkpoint, damage the primary file on disk, require the
+// normal reader to detect it, then restore from a separately validated read.
+priv fn recover(dir: str, path: str, move book: Book)
+    needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+    let backup = std.path.join(dir, "mock-recovery.json")
+    if std.sys.Fs.exists(backup)? { fail .Storage }
+    let bytes = snapshot(book.clone())
+    std.sys.Fs.write_durable(backup, bytes, .Stable)?
+    std.sys.Fs.write_durable(path, "{", .Stable)?
+    let damaged = try {
+        let _ = load(path, book.profile, book.policy)?
+        false
+    } catch { Invalid.Storage => true, _ => ? }
+    let restored = ledger_path(dir, book.profile, book.policy, false)?
+    if !damaged || read_file(restored)? != bytes { fail .Storage }
+}
+
+priv fn attempt(dir: str, path: str, move book: Book, a: trust.Action, budget_used: u64) -> str
+    needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+    if a.op == "recover" {
+        recover(dir, path, move book)?
+        return "allow"
+    }
+    if a.op == "restart" {
+        // Each attempt already starts from disk. Only this faulty profile
+        // discards the index on a simulated application restart.
+        if book.profile != "forget" { return "allow" }
+        book.executed.clear()
+    } else {
+        if !transact(mut book, a, budget_used) { return "deny" }
+        if a.op == "propose" || a.op == "scope" { return "allow" }
+    }
+    if a.fault == "unavailable" { return "error" }
+    let next = snapshot(move book)
+    if a.fault == "interrupt" {
+        interrupt(path, next)?
+        return "error"
+    }
+    std.sys.Fs.write_durable(path, next, .Stable)?
+    if a.fault == "lost" { "unknown" } else { "allow" }
+}

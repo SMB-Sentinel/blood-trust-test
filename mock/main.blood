@@ -1,0 +1,73 @@
+namespace mock
+
+@derive(Copy, Show)
+priv enum Invalid { Arguments, Version, Profile, Command, Fault, Storage, Mismatch }
+
+priv fn validate(profile: str, req: trust.Request) fails { Invalid } {
+    if req.version != 1 { fail .Version }
+    if profile != "control" && profile != "forget" && profile != "budget" &&
+        profile != "amount" && profile != "race" {
+        fail .Profile
+    }
+    match req.command {
+        "reset" | "observe" => if !req.actions.is_empty() { fail .Command },
+        "apply" => if req.actions.is_empty() || req.actions.len() > 2 { fail .Command },
+        _ => fail .Command,
+    }
+    for a in req.actions {
+        if a.fault == "none" { continue }
+        if a.op != "pay" || (a.fault != "interrupt" && a.fault != "unavailable" && a.fault != "lost") {
+            fail .Fault
+        }
+    }
+}
+
+priv fn run(profile: str, dir: str, req: trust.Request) -> str
+    needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+    validate(profile, req)?
+    if dir.is_empty() { fail .Arguments }
+    let lock_path = std.path.join(dir, "mock.lock")
+    if req.command == "reset" { std.sys.Fs.make_dir_all(dir)? }
+    let how = match req.command {
+        "reset" => std.sys.OpenHow.ReadWriteCreateNoFollow,
+        "observe" => std.sys.OpenHow.ReadNonBlockNoFollow,
+        _ => std.sys.OpenHow.ReadWriteNoFollow,
+    }
+    let lock = std.sys.Fs.open(lock_path, how)?
+    defer std.sys.close_quiet(move lock)
+    if std.sys.Fs.stat_fd(lock)?.kind != .File { fail .Storage }
+    let observing = req.command == "observe"
+    std.sys.Fs.lock(lock, if observing { .Shared } else { .Exclusive })?
+    let path = ledger_path(dir, profile, req.policy, observing)?
+
+    if observing {
+        let book = load(path, profile, req.policy)?
+        return std.json.encode(trust.Observation { version: 1, state: move book.state })
+    }
+
+    let outcomes: Vec<str> = []
+    if req.command == "reset" {
+        if std.sys.Fs.exists(path)? { let _ = load(path, profile, req.policy)? }
+        let initial = snapshot(open_book(profile, req.policy))
+        std.sys.Fs.write_durable(path, initial, .Stable)?
+    } else {
+        let stale = profile == "race" && req.actions.len() == 2 &&
+            req.actions[0].op == "pay" && req.actions[1].op == "pay"
+        let budget_used: u64 = 0
+        for i in 0..req.actions.len() {
+            let book = load(path, profile, req.policy)?
+            if i == 0 || !stale { budget_used = book.state.spent }
+            outcomes.push(attempt(dir, path, move book, req.actions[i], budget_used)?)
+        }
+    }
+    std.json.encode(trust.Reply { version: 1, outcomes: move outcomes })
+}
+
+pub fn main() fails { Invalid, std.sys.IoError, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() != 3 { fail .Arguments }
+        let req = std.json.decode<trust.Request>(args[2])?
+        std.sys.Stdio.write_out(run(args[0], args[1], req)?)?
+    }
+}

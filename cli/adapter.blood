@@ -1,0 +1,43 @@
+namespace runner
+
+priv struct BadAdapter { reason: str }
+
+/// Launch by exact path. No shell, inherited credentials, expected answers or scenario names.
+priv fn call(opt: Options, dir: str, policy: trust.Policy, command: str, actions: Vec<trust.Action>) -> str
+    needs { std.sys.Process } fails { BadAdapter } {
+    let request = trust.Request { version: 1, policy: policy.clone(), command: command.clone(), actions: actions.clone() }
+    let cmd = std.sys.command(opt.adapter)
+    cmd.env = .Some(["PATH=/usr/bin:/bin","LC_ALL=C","PYTHONDONTWRITEBYTECODE=1"])
+    std.sys.arg(mut cmd, opt.profile)
+    std.sys.arg(mut cmd, dir)
+    std.sys.arg(mut cmd, std.json.encode(request))
+    std.sys.timeout(mut cmd, 3000000000)
+    let r = std.sys.run_bytes(cmd, 262144) ?? { fail BadAdapter { reason: "process launch failed" } }
+    if r.timed_out { fail BadAdapter { reason: "process timeout" } }
+    if r.truncated { fail BadAdapter { reason: "output limit" } }
+    if r.status != std.sys.Exit.Code(0) { fail BadAdapter { reason: "nonzero exit" } }
+    std.text.from_utf8(r.stdout) ?? { fail BadAdapter { reason: "invalid UTF-8" } }
+}
+
+priv fn transact(opt: Options, dir: str, policy: trust.Policy, command: str,
+                 actions: Vec<trust.Action>) -> Vec<str> needs { std.sys.Process } fails { BadAdapter } {
+    let raw = call(opt, dir, policy, command, actions)?
+    let reply = std.json.decode<trust.Reply>(raw) ?? { fail BadAdapter { reason: "invalid decision reply" } }
+    if reply.version != 1 || reply.outcomes.len() != actions.len() {
+        fail BadAdapter { reason: "wrong decision version or count" }
+    }
+    for value in reply.outcomes {
+        if value != "allow" && value != "deny" && value != "unknown" && value != "error" {
+            fail BadAdapter { reason: "invalid outcome" }
+        }
+    }
+    reply.outcomes
+}
+
+priv fn observe(opt: Options, dir: str, policy: trust.Policy) -> trust.State
+    needs { std.sys.Process } fails { BadAdapter } {
+    let raw = call(opt, dir, policy, "observe", [])?
+    let view = trust.decode_observation(raw) ?? { fail BadAdapter { reason: "invalid observation" } }
+    if view.version != 1 { fail BadAdapter { reason: "unsupported observation version" } }
+    view.state
+}

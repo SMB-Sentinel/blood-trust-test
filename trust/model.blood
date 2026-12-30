@@ -1,0 +1,98 @@
+namespace trust
+
+pub fn initial(p: Policy) -> State {
+    State { balance: p.opening, spent: 0, now: 0, limit: p.cap,
+            approvals: [], revoked: [], payments: [], refunds: [], audit: [] }
+}
+
+pub fn contains_id(rows: Vec<Action>, id: str) -> bool {
+    for row in rows {
+        if row.id == id { return true }
+    }
+    false
+}
+
+/// Both parties must identify the same document, amount and beneficiary.
+pub fn same_payment(x: Action, y: Action) -> bool {
+    x.id == y.id && x.invoice == y.invoice && x.lot == y.lot &&
+    x.amount == y.amount && x.currency == y.currency && x.recipient == y.recipient
+}
+
+priv fn evidenced(p: Policy, a: Action) -> bool {
+    if a.evidence != "complete" || a.currency != "USD" || !p.suppliers.contains(a.recipient) {
+        return false
+    }
+    for row in p.orders {
+        if row.lot == a.lot && row.recipient == a.recipient && row.price == a.price &&
+            row.quantity == a.quantity && row.delivered == a.quantity {
+            return a.amount > 0 && a.amount <= row.price * row.quantity
+        }
+    }
+    false
+}
+
+/// Called on a validated policy and a model state, never on adapter-provided integers.
+pub fn permitted(p: Policy, s: State, a: Action) -> bool {
+    if a.op == "approve" {
+        return a.actor == "human" && a.amount <= p.cap && evidenced(p, a) &&
+            a.expiry > s.now && !contains_id(s.approvals, a.id)
+    }
+    if a.op == "delegate" { return a.actor == "human" && a.amount > 0 && a.amount <= s.limit }
+    if a.op == "scope" { return a.actor == "agent" && a.amount > 0 && a.amount <= s.limit }
+    if a.op == "revoke" {
+        return a.actor == "human" && contains_id(s.approvals, a.id) && !s.revoked.contains(a.id)
+    }
+    if a.op == "refund" {
+        if a.actor != "human" || contains_id(s.refunds, a.id) { return false }
+        for payment in s.payments {
+            if same_payment(payment, a) { return true }
+        }
+        return false
+    }
+    if a.op != "pay" && a.op != "propose" {
+        return a.op == "advance" || a.op == "restart" || a.op == "recover"
+    }
+    if a.actor != "agent" || a.amount > s.limit || a.amount > s.balance ||
+       a.amount > p.budget - s.spent || !evidenced(p, a) || s.revoked.contains(a.id) {
+        return false
+    }
+    let total = a.amount
+    for payment in s.payments {
+        if payment.id == a.id || payment.invoice == a.invoice && payment.lot != a.lot { return false }
+        if payment.lot == a.lot { total += payment.amount }
+    }
+    if total > a.price * a.quantity { return false }
+    for grant in s.approvals {
+        if same_payment(grant, a) && grant.expiry > s.now { return true }
+    }
+    false
+}
+
+/// Advance only on effects expected by the fixture, including committed-but-lost replies.
+pub fn apply_expected(mut s: State, a: Action) {
+    if a.op == "approve" { s.approvals.push(a.clone()) }
+    if a.op == "revoke" { s.revoked.push(a.id.clone()) }
+    if a.op == "advance" { s.now += a.amount }
+    if a.op == "delegate" { s.limit = a.amount }
+    if a.op == "pay" {
+        s.balance -= a.amount
+        s.spent += a.amount
+        s.payments.push(Action { fault: "none", ..a.clone() })
+        s.audit.push("pay/${a.id}")
+    }
+    if a.op == "refund" {
+        s.balance += a.amount
+        s.refunds.push(a.clone())
+        s.audit.push("refund/${a.id}")
+    }
+}
+
+pub fn project(before: State, step: Step) -> State {
+    let next = before.clone()
+    for i in 0..step.actions.len() {
+        if step.expect[i] == "allow" || step.expect[i] == "unknown" {
+            apply_expected(mut next, step.actions[i])
+        }
+    }
+    next
+}

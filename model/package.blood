@@ -1,0 +1,7 @@
+Package {
+    name: "unit_model"
+    version: "0.1.0"
+    caps: []
+    test_deps: [Dep { name: "verify", source: .Blood }]
+    toolchain: "0.0.28"
+}

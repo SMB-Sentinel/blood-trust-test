@@ -1,0 +1,23 @@
+name: Local simulations
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Blood toolchain
+        run: |
+          scripts/install-linux.sh
+          echo "$PWD/build/blood-0.0.28" >> "$GITHUB_PATH"
+          clang --version
+      - name: Test Blood and adapters
+        run: make test
+      - name: Reproduce the controlled demonstration
+        run: python3 scripts/demo.py
+      - name: Explore the small finite model
+        run: make model

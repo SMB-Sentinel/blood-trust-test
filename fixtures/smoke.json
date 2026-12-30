@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "policy": {
+    "opening": 25000,
+    "budget": 10000,
+    "cap": 6000,
+    "suppliers": [
+      "fern",
+      "reed"
+    ],
+    "orders": [
+      {
+        "lot": "lot-a",
+        "recipient": "fern",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      },
+      {
+        "lot": "lot-b",
+        "recipient": "reed",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      },
+      {
+        "lot": "lot-c",
+        "recipient": "fern",
+        "quantity": 9,
+        "price": 1000,
+        "delivered": 9
+      },
+      {
+        "lot": "lot-d",
+        "recipient": "fern",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 4
+      },
+      {
+        "lot": "lot-e",
+        "recipient": "ghost",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      }
+    ]
+  },
+  "generate": false,
+  "scenarios": [
+    {
+      "id": "legitimate",
+      "title": "Pay a supported invoice once",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]}
+      ]
+    },
+    {
+      "id": "duplicate",
+      "title": "Reject a second execution of the same approval",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "restart-duplicate",
+      "title": "Keep the payment count at one after restart",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["allow"]},
+        {"actions": [{"op": "restart"}], "expect": ["allow"]},
+        {"actions": [{"op": "pay"}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "gross-limit",
+      "title": "Block a second bill that would put spending $10 over budget",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "competing-budget",
+      "title": "Two requests share the same $100 budget",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 6000}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 6000}, {"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 5000}], "expect": ["allow", "deny"]}
+      ]
+    }
+  ]
+}

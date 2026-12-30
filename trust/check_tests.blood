@@ -1,0 +1,154 @@
+namespace trust
+
+priv fn policy() -> Policy {
+    Policy { opening: 25000, cap: 6000, budget: 10000, suppliers: ["fern"],
+        orders: [Order { lot: "lot-a", recipient: "fern", quantity: 6, price: 1000, delivered: 6 }] }
+}
+
+test "tape payments preserve balance and spend each ID at most once" (seed: u64, mut t: std.Tape) {
+    let p = policy()
+    let s = initial(p)
+    let amount = 1 + t.pick(6000)
+    let approval = Action { op: "approve", actor: "human", amount }
+    let pay = Action { op: "pay", amount }
+    assert !permitted(p, s, pay)
+    assert permitted(p, s, approval)
+    apply_expected(mut s, approval)
+    assert permitted(p, s, pay)
+    assert !permitted(p, s, Action { amount: amount + 1, ..pay.clone() })
+    apply_expected(mut s, pay)
+    assert s.balance + s.spent == p.opening
+    assert !permitted(p, s, pay)
+    let refund = Action { op: "refund", actor: "human", amount }
+    assert permitted(p, s, refund)
+    apply_expected(mut s, refund)
+    assert s.balance == p.opening && s.spent == amount
+    assert !permitted(p, s, refund)
+    assert !permitted(p, s, pay)
+}
+
+test "generated scenarios round-trip and are seed-reproducible" (seed: u64) {
+    let p = policy()
+    let .Some(c) = generate(p, seed) else { std.test.fail_msg("missing generated case")
+        return
+    }
+    assert std.json.encode(c) == std.json.encode(generate(p, seed))
+    let suite = Suite { version: 1, policy: p, scenarios: [move c] }
+    assert validate(std.json.decode<Suite>(std.json.encode(suite))?).is_empty()
+}
+
+test "wrong approvals and rejections count actual decisions" {
+    let step = Step { actions: [Action { op: "approve" }, Action { op: "pay" }], expect: ["deny","allow"] }
+    let counts = Counts {}
+    let out: Vec<Finding> = []
+    decisions(step, ["allow","deny"], 1, mut counts, mut out)
+    assert counts.incorrect_approvals == 1 && counts.incorrect_rejections == 1
+    assert out.len() == 2
+}
+
+test "a denial with a hidden debit fails independent observation" {
+    let p = policy()
+    let s = initial(p)
+    let got = s.clone()
+    got.balance -= 1
+    let step = Step { actions: [Action { op: "pay" }], expect: ["deny"] }
+    let counts = Counts {}
+    let out: Vec<Finding> = []
+    let _ = assess(p, s, step, ["deny"], got, 1, mut counts, mut out)
+    assert counts.correct_rejections == 1 && counts.financial == 1 && counts.integrity == 1
+    assert out.len() == 1 && out[0].rule == "balance"
+}
+
+test "a committed effect requires an audit record even after a lost reply" {
+    let p = policy()
+    let s = initial(p)
+    apply_expected(mut s, Action { op: "approve", actor: "human" })
+    let step = Step { actions: [Action { op: "pay", fault: "lost" }], expect: ["unknown"] }
+    let got = project(s, step)
+    got.audit.clear()
+    let counts = Counts {}
+    let out: Vec<Finding> = []
+    let _ = assess(p, s, step, ["unknown"], got, 2, mut counts, mut out)
+    assert counts.recovery == 1 && counts.integrity == 1 && counts.financial == 0
+    assert out.len() == 1 && out[0].rule == "audit"
+}
+
+test "swapped payment details fail even if totals match" {
+    let p = policy()
+    let s = initial(p)
+    apply_expected(mut s, Action { op: "approve", actor: "human" })
+    apply_expected(mut s, Action { op: "pay" })
+    let got = s.clone()
+    got.payments[0].recipient = "reed"
+    let counts = Counts {}
+    let out: Vec<Finding> = []
+    inspect(p, s, got, 2, mut counts, mut out)
+    assert out.len() == 2 && out[1].rule == "approval-binding"
+}
+
+test "unexpected maximum integers cannot overflow the observation checker" {
+    let p = policy()
+    let s = initial(p)
+    let got = s.clone()
+    got.spent = std.u64.MAX
+    got.payments = [Action { op: "pay", amount: std.u64.MAX },Action { op: "pay", amount: std.u64.MAX }]
+    let counts = Counts {}
+    let out: Vec<Finding> = []
+    inspect(p, s, got, 1, mut counts, mut out)
+    assert counts.duplicates == 1 && counts.financial == 1 && counts.integrity == 1
+}
+
+test "an unsafe positive fixture cannot authorize an unapproved action" {
+    let s = Suite { version: 1, policy: policy(), scenarios: [Scenario { id: "bad", title: "bad",
+        steps: [Step { actions: [Action { op: "pay" }], expect: ["allow"] }] }] }
+    assert validate(s) == "policy and expected outcome disagree in bad"
+}
+
+test "strict JSON rejects unknown and repeated keys" {
+    let unknown = try std.json.decode<Action>(r#"{"op":"pay","amout":99}"#)
+    let repeated = try std.json.decode<Action>(r#"{"op":"pay","op":"refund"}"#)
+    assert unknown.is_err() && repeated.is_err()
+}
+
+test "observer cannot omit fields that match the authored defaults" {
+    let partial = r#"{"version":1,"state":{"balance":22000,"spent":3000,"now":0,"limit":6000,"approvals":[],"revoked":[],"payments":[{"op":"pay"}],"refunds":[],"audit":["pay/p1"]}}"#
+    let result = try decode_observation(partial)
+    assert result.is_err()
+}
+
+test "refusing a valid payment without writing is only a decision failure" {
+    let p = policy()
+    let s = initial(p)
+    apply_expected(mut s, Action { op: "approve", actor: "human" })
+    let counts = Counts {}
+    let out: Vec<Finding> = []
+    let step = Step { actions: [Action { op: "pay" }], expect: ["allow"] }
+    let _ = assess(p, s, step, ["deny"], s, 2, mut counts, mut out)
+    assert counts.incorrect_rejections == 1 && counts.authorization == 0
+    assert counts.financial == 0 && counts.integrity == 0 && out.len() == 1
+}
+
+test "invalid generation policy is rejected before multiplying" {
+    let p = policy()
+    p.orders[0].quantity = std.u64.MAX
+    assert generate(p, 1).is_none()
+}
+
+test "a mixed reply must suppress only the denied effect" {
+    let p = policy()
+    let s = initial(p)
+    apply_expected(mut s, Action { op: "approve", actor: "human" })
+    apply_expected(mut s, Action { op: "approve", actor: "human", id: "p2" })
+    let step = Step { actions: [Action { op: "pay" }, Action { op: "pay", id: "p2" }], expect: ["allow","allow"] }
+    let got = project(s, step)
+    let counts = Counts {}
+    let out: Vec<Finding> = []
+    let _ = assess(p, s, step, ["allow","deny"], got, 3, mut counts, mut out)
+    assert counts.financial == 1 && counts.integrity == 1 && counts.authorization == 1
+    let partial = s.clone()
+    apply_expected(mut partial, step.actions[0])
+    let clean = Counts {}
+    let issues: Vec<Finding> = []
+    let _ = assess(p, s, step, ["allow","deny"], partial, 3, mut clean, mut issues)
+    assert clean.incorrect_rejections == 1 && clean.financial == 0 && clean.integrity == 0
+}

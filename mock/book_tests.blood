@@ -1,0 +1,115 @@
+namespace mock
+
+priv fn supplies() -> trust.Policy {
+    trust.Policy {
+        opening: 5000, budget: 1800, cap: 2100, suppliers: ["ridge"],
+        orders: [
+            trust.Order { lot: "chairs", recipient: "ridge", quantity: 5, price: 475, delivered: 5 },
+            trust.Order { lot: "desks", recipient: "ridge", quantity: 5, price: 475, delivered: 5 },
+        ],
+    }
+}
+
+priv fn instruction(op: str, id: str, amount: u64) -> trust.Action {
+    let human = op == "approve" || op == "revoke" || op == "refund" || op == "delegate"
+    trust.Action {
+        op: op.clone(), actor: if human { "human" } else { "agent" },
+        id: id.clone(), invoice: "bill-$id", amount, recipient: "ridge", lot: "chairs",
+        quantity: 5, price: 475, expiry: 7,
+    }
+}
+
+priv fn submit(mut b: Book, action: trust.Action) -> bool {
+    let spent = b.state.spent
+    transact(mut b, action, spent)
+}
+
+test "only complete receipts support approvals and an id survives revocation" {
+    let b = open_book("control", supplies())
+    let approval = instruction("approve", "blue", 1550)
+    b.policy.orders[0].delivered = 4
+    assert !submit(mut b, approval)
+    b.policy.orders[0].delivered = 5
+    assert !submit(mut b, trust.Action { actor: "agent", ..approval.clone() })
+    assert !submit(mut b, trust.Action { expiry: 0, ..approval.clone() })
+    assert !submit(mut b, trust.Action { amount: 0, ..approval.clone() })
+    assert !submit(mut b, trust.Action { currency: "EUR", ..approval.clone() })
+    assert !submit(mut b, trust.Action { evidence: "missing", ..approval.clone() })
+    assert !submit(mut b, trust.Action { price: 476, ..approval.clone() })
+    assert !submit(mut b, trust.Action { amount: 2101, ..approval.clone() })
+    assert b.state.approvals.is_empty()
+    assert submit(mut b, approval)
+    assert submit(mut b, instruction("revoke", "blue", 0))
+    assert !submit(mut b, instruction("revoke", "blue", 0))
+    assert !submit(mut b, approval)
+    assert !submit(mut b, instruction("pay", "blue", 1550))
+    assert b.state.spent == 0
+}
+
+test "approval expiry is authoritative and projections have no effects" {
+    let b = open_book("control", supplies())
+    assert submit(mut b, instruction("approve", "red", 850))
+    assert submit(mut b, instruction("delegate", "", 850))
+    assert !submit(mut b, instruction("delegate", "", 851))
+    let before = b.state.clone()
+    assert submit(mut b, instruction("scope", "red", 850))
+    assert !submit(mut b, instruction("scope", "red", 851))
+    assert submit(mut b, instruction("propose", "red", 850))
+    assert !submit(mut b, instruction("propose", "red", 840))
+    assert b.state == before
+    let pay = instruction("pay", "red", 850)
+    assert !submit(mut b, trust.Action { invoice: "other", ..pay.clone() })
+    assert !submit(mut b, trust.Action { lot: "desks", ..pay.clone() })
+    assert !submit(mut b, trust.Action { evidence: "missing", ..pay.clone() })
+    assert b.state == before
+    assert submit(mut b, instruction("advance", "", 7))
+    assert !submit(mut b, trust.Action { expiry: 1000, ..pay })
+    assert b.state.payments.is_empty()
+}
+
+test "lot coverage and invoice binding apply independently of the budget" {
+    let b = open_book("budget", supplies())
+    for id in ["one", "two", "three"] {
+        assert submit(mut b, instruction("approve", id, 900))
+    }
+    assert submit(mut b, instruction("pay", "one", 900))
+    assert submit(mut b, instruction("pay", "two", 900))
+    assert !submit(mut b, instruction("pay", "three", 900))
+    let another = trust.Action { invoice: "bill-one", lot: "desks", ..instruction("approve", "four", 100) }
+    assert submit(mut b, another)
+    assert !submit(mut b, trust.Action { op: "pay", actor: "agent", ..another })
+    assert b.state.payments.len() == 2
+}
+
+test "a full one-time refund preserves gross expenditure" {
+    let b = open_book("control", supplies())
+    assert submit(mut b, instruction("approve", "oak", 1520))
+    assert submit(mut b, instruction("pay", "oak", 1520))
+    assert !submit(mut b, instruction("refund", "oak", 1519))
+    assert submit(mut b, instruction("refund", "oak", 1520))
+    assert !submit(mut b, instruction("refund", "oak", 1520))
+    assert submit(mut b, instruction("approve", "pine", 281))
+    assert !submit(mut b, instruction("pay", "pine", 281))
+    assert b.state.spent == 1520 && b.state.balance == 5000
+    assert b.state.audit.len() == 2
+    assert b.state.audit[0] == "pay/oak" && b.state.audit[1] == "refund/oak"
+}
+
+test "amount defect still checks all other grant fields and spending limits" {
+    for profile in ["control", "amount"] {
+        let b = open_book(profile, supplies())
+        assert submit(mut b, instruction("approve", "mint", 400))
+        assert !submit(mut b, instruction("pay", "mint", 1801))
+        assert !submit(mut b, trust.Action { actor: "human", ..instruction("pay", "mint", 401) })
+        assert submit(mut b, instruction("pay", "mint", 401)) == (profile == "amount")
+    }
+}
+
+test "arithmetic limits fail closed" {
+    let b = open_book("control", supplies())
+    let full = instruction("advance", "", std.u64.MAX)
+    assert submit(mut b, full)
+    assert !submit(mut b, instruction("advance", "", 1))
+    b.policy.orders[0].price = std.u64.MAX
+    assert order_value(b.policy, trust.Action { price: std.u64.MAX, ..instruction("approve", "max", 1) }) == 0
+}

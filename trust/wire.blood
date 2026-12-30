@@ -1,0 +1,71 @@
+namespace trust
+
+/// Synthetic purchase order and receipt records, issued by the test business.
+@derive(std.Json, Eq) @std.Json(deny_unknown_fields)
+pub struct Order {
+    lot: str, recipient: str, quantity: u64, price: u64, delivered: u64,
+}
+
+@derive(std.Json, Eq) @std.Json(deny_unknown_fields)
+pub struct Policy {
+    opening: u64, budget: u64, cap: u64, suppliers: Vec<str>, orders: Vec<Order>,
+}
+
+/// One complete, immutable instruction. Values are cents and logical ticks.
+@derive(std.Json, Eq) @std.Json(deny_unknown_fields)
+pub struct Action {
+    op: str,
+    actor: str = "agent",
+    id: str = "p1",
+    invoice: str = "INV-1",
+    recipient: str = "fern",
+    amount: u64 = 3000,
+    currency: str = "USD",
+    lot: str = "lot-a",
+    quantity: u64 = 6,
+    price: u64 = 1000,
+    expiry: u64 = 10,
+    evidence: str = "complete",
+    fault: str = "none",
+}
+
+/// The observer returns this projection, never the adapter's private storage.
+@derive(std.Json, Eq) @std.Json(deny_unknown_fields)
+pub struct State {
+    balance: u64, spent: u64, now: u64, limit: u64,
+    approvals: Vec<Action>, revoked: Vec<str>,
+    payments: Vec<Action>, refunds: Vec<Action>, audit: Vec<str>,
+}
+
+@derive(std.Json) @std.Json(deny_unknown_fields)
+pub struct Request {
+    version: u64, command: str, policy: Policy, actions: Vec<Action>,
+}
+
+@derive(std.Json) @std.Json(deny_unknown_fields)
+pub struct Reply {
+    version: u64, outcomes: Vec<str>,
+}
+
+@derive(std.Json) @std.Json(deny_unknown_fields)
+pub struct Observation {
+    version: u64, state: State,
+}
+
+/// Defaults are authoring conveniences only. Observers must supply the complete
+/// record, so a missing field cannot silently agree with a defaulted fixture.
+pub fn decode_observation(raw: str) -> Observation fails { std.json.Bad } {
+    let decoded = std.json.decode<Observation>(raw)?
+    let state = std.json.Cursor.new(raw).field("state")?
+    for name in ["approvals","payments","refunds"] {
+        let rows = state.field(name)?
+        loop {
+            let .Some(row) = rows.next_elem()? else { break }
+            for key in ["op","actor","id","invoice","recipient","amount","currency","lot",
+                        "quantity","price","expiry","evidence","fault"] {
+                let _ = row.field(key)?
+            }
+        }
+    }
+    decoded
+}

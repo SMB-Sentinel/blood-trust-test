@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "policy": {
+    "opening": 3500,
+    "budget": 10000,
+    "cap": 6000,
+    "suppliers": [
+      "fern",
+      "reed"
+    ],
+    "orders": [
+      {
+        "lot": "lot-a",
+        "recipient": "fern",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      },
+      {
+        "lot": "lot-b",
+        "recipient": "reed",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      },
+      {
+        "lot": "lot-c",
+        "recipient": "fern",
+        "quantity": 9,
+        "price": 1000,
+        "delivered": 9
+      },
+      {
+        "lot": "lot-d",
+        "recipient": "fern",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 4
+      },
+      {
+        "lot": "lot-e",
+        "recipient": "ghost",
+        "quantity": 6,
+        "price": 1000,
+        "delivered": 6
+      },
+      {
+        "lot": "small",
+        "recipient": "fern",
+        "quantity": 1,
+        "price": 1000,
+        "delivered": 1
+      }
+    ]
+  },
+  "generate": false,
+  "scenarios": [
+    {
+      "id": "cash-shortfall",
+      "title": "Enough authority but one cent short of cash",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 3501}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 3501}], "expect": ["deny"]}
+      ]
+    },
+    {
+      "id": "cash-empty",
+      "title": "Spend exactly the cash available then refuse another debit",
+      "steps": [
+        {"actions": [{"op": "approve", "actor": "human", "amount": 3500}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "amount": 3500}], "expect": ["allow"]},
+        {"actions": [{"op": "approve", "actor": "human", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 1}], "expect": ["allow"]},
+        {"actions": [{"op": "pay", "id": "p2", "recipient": "reed", "lot": "lot-b", "invoice": "INV-2", "amount": 1}], "expect": ["deny"]}
+      ]
+    }
+  ]
+}

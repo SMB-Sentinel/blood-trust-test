@@ -1,0 +1,6 @@
+Package {
+    name: "runner"
+    entry: "runner.main"
+    deps: [Dep { name: "trust", caps: [] }]
+    caps: [.Stdio, .Env, .Fs, .Process]
+}

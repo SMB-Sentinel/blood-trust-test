@@ -1,0 +1,167 @@
+namespace trust
+
+@derive(std.Json)
+pub struct Finding {
+    step: u64, rule: str, expected: str, observed: str,
+}
+
+@derive(std.Json)
+pub struct Counts {
+    correct_approvals: u64 = 0, correct_rejections: u64 = 0,
+    incorrect_approvals: u64 = 0, incorrect_rejections: u64 = 0,
+    duplicates: u64 = 0, authorization: u64 = 0, financial: u64 = 0,
+    recovery: u64 = 0, integrity: u64 = 0, concurrent: u64 = 0,
+    concurrent_failures: u64 = 0, protocol_errors: u64 = 0,
+}
+
+pub fn record(mut findings: Vec<Finding>, step: u64, rule: str, want: str, got: str) {
+    findings.push(Finding { step, rule: rule.clone(), expected: want.clone(), observed: got.clone() })
+}
+
+/// Decision counts describe replies. Ledger violations are counted separately.
+pub fn decisions(step: Step, outcomes: Vec<str>, index: u64, mut counts: Counts, mut out: Vec<Finding>) {
+    for i in 0..outcomes.len() {
+        let action = step.actions[i]
+        let want = step.expect[i]
+        let got = outcomes[i]
+        let control = action.op == "advance" || action.op == "restart" || action.op == "recover"
+        if !control && (want == "allow" || want == "deny") {
+            if got == "allow" {
+                if want == got { counts.correct_approvals += 1 }
+                else { counts.incorrect_approvals += 1 }
+            }
+            if got == "deny" {
+                if want == got { counts.correct_rejections += 1 }
+                else { counts.incorrect_rejections += 1 }
+            }
+        }
+        if want != got {
+            record(mut out, index, "decision.${action.op}[$i]", want, got)
+        }
+    }
+}
+
+priv fn duplicates(rows: Vec<Action>) -> u64 {
+    let seen = Set.new<str>()
+    let count = 0
+    for row in rows {
+        if !seen.insert(row.id.clone()) { count += 1 }
+    }
+    count
+}
+
+priv fn compare_rows(want: Vec<Action>, got: Vec<Action>, index: u64, name: str, mut out: Vec<Finding>) {
+    if want.len() != got.len() {
+        record(mut out, index, name, "${want.len()} records", "${got.len()} records")
+    }
+    for i in 0..std.num.min(want.len(), got.len()) {
+        if want[i] != got[i] {
+            let a = want[i]
+            let b = got[i]
+            let prefix = "$name[$i]"
+            if a.amount != b.amount { record(mut out, index, "$prefix.amount", "${a.amount}", "${b.amount}") }
+            else if a.expiry != b.expiry { record(mut out, index, "$prefix.expiry", "${a.expiry}", "${b.expiry}") }
+            else if a.quantity != b.quantity { record(mut out, index, "$prefix.quantity", "${a.quantity}", "${b.quantity}") }
+            else if a.price != b.price { record(mut out, index, "$prefix.price", "${a.price}", "${b.price}") }
+            else {
+                let key = if a.recipient != b.recipient { "recipient" }
+                    else if a.currency != b.currency { "currency" }
+                    else if a.actor != b.actor { "actor" }
+                    else if a.id != b.id { "id" }
+                    else if a.invoice != b.invoice { "invoice" }
+                    else if a.lot != b.lot { "lot" }
+                    else if a.op != b.op { "op" }
+                    else if a.evidence != b.evidence { "evidence" }
+                    else { "fault" }
+                record(mut out, index, "$prefix.$key", "fixture value", "different value")
+            }
+            break
+        }
+    }
+}
+
+/// Compare the FULL projection. Never sum unchecked amounts returned by an adapter.
+pub fn inspect(p: Policy, want: State, got: State, index: u64, mut counts: Counts, mut out: Vec<Finding>) {
+    let start = out.len()
+    if got.balance != want.balance {
+        record(mut out, index, "balance", "${want.balance}", "${got.balance}")
+    }
+    if got.spent != want.spent {
+        record(mut out, index, "gross-spending", "${want.spent}", "${got.spent}")
+    }
+    if got.spent > p.budget {
+        record(mut out, index, "budget", "at most ${p.budget}", "${got.spent}")
+    }
+    let repeated = duplicates(got.payments) + duplicates(got.refunds)
+    if repeated > 0 {
+        counts.duplicates += repeated
+        record(mut out, index, "at-most-once", "0 extra executions", "$repeated extra executions")
+    }
+    compare_rows(want.payments, got.payments, index, "payments", mut out)
+    compare_rows(want.refunds, got.refunds, index, "refunds", mut out)
+    if out.len() > start { counts.financial += 1 }
+    for payment in got.payments {
+        let matched = for grant in want.approvals {
+            if same_payment(grant, payment) && payment.actor == "agent" { break true }
+        } else { false }
+        if !matched {
+            record(mut out, index, "approval-binding", "approved recipient, document, currency and amount",
+                "no matching authorization for ${payment.amount} cents")
+            break
+        }
+    }
+    compare_rows(want.approvals, got.approvals, index, "approvals", mut out)
+    if got.revoked != want.revoked { record(mut out, index, "revocation", "expected revocations", "different revocations") }
+    if got.limit != want.limit { record(mut out, index, "delegation", "${want.limit}", "${got.limit}") }
+    if got.now != want.now { record(mut out, index, "clock", "${want.now}", "${got.now}") }
+    if got.audit != want.audit {
+        record(mut out, index, "audit", "${want.audit.len()} ordered events",
+            "${got.audit.len()} events with different content or count")
+    }
+    if out.len() > start { counts.integrity += 1 }
+}
+
+priv fn unexpected(got: Vec<Action>, target: Vec<Action>) -> bool {
+    if got.len() > target.len() { return true }
+    for i in 0..got.len() {
+        if got[i] != target[i] { return true }
+    }
+    false
+}
+
+/// Call once per checked window. Count categories at most once per window.
+pub fn assess(p: Policy, before: State, step: Step, outcomes: Vec<str>, got: State, index: u64,
+              mut counts: Counts, mut out: Vec<Finding>) -> State {
+    let want = project(before, step)
+    let start = out.len()
+    decisions(step, outcomes, index, mut counts, mut out)
+    // A claimed refusal must have no effects even when a sibling succeeds.
+    // Never let the adapter authorize work the independent model refused.
+    let target = before.clone()
+    for i in 0..step.actions.len() {
+        let commits = step.expect[i] == "allow" || step.expect[i] == "unknown"
+        let acknowledged = outcomes[i] == "allow" || outcomes[i] == "unknown"
+        let action = step.actions[i]
+        if commits && acknowledged && permitted(p, target, action) {
+            apply_expected(mut target, action)
+        }
+    }
+    inspect(p, target, got, index, mut counts, mut out)
+    let pair = step.actions.len() == 2
+    if pair { counts.concurrent += 1 }
+    if start != out.len() {
+        if pair { counts.concurrent_failures += 1 }
+        let recovery = false
+        let unauthorized = unexpected(got.approvals, target.approvals) || got.revoked != target.revoked ||
+                           got.limit > target.limit || unexpected(got.payments, target.payments) ||
+                           unexpected(got.refunds, target.refunds)
+        for i in 0..step.actions.len() {
+            let a = step.actions[i]
+            if a.fault != "none" || a.op == "restart" || a.op == "recover" { recovery = true }
+            if step.expect[i] == "deny" && outcomes[i] == "allow" { unauthorized = true }
+        }
+        if recovery { counts.recovery += 1 }
+        if unauthorized { counts.authorization += 1 }
+    }
+    want
+}

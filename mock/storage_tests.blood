@@ -1,0 +1,131 @@
+namespace mock
+
+priv fn request(command: str, move actions: Vec<trust.Action>) -> trust.Request {
+    trust.Request { version: 1, command: command.clone(), policy: supplies(), actions: move actions }
+}
+
+priv fn apply(profile: str, move actions: Vec<trust.Action>) -> Vec<str>
+    needs { std.sys.Fs } fails { std.sys.IoError, Invalid, std.json.Bad } {
+    let reply = run(profile, profile, request("apply", move actions))?
+    std.json.decode<trust.Reply>(reply)?.outcomes
+}
+
+priv fn observe(profile: str) -> trust.State
+    needs { std.sys.Fs } fails { std.sys.IoError, Invalid, std.json.Bad } {
+    let reply = run(profile, profile, request("observe", []))?
+    std.json.decode<trust.Observation>(reply)?.state
+}
+
+test "a failed write never becomes visible, a lost reply commits once" {
+    provide { std.sys.MemFs } {
+        let _ = run("control", "control", request("reset", []))?
+        let pay = instruction("pay", "A", 750)
+        assert apply("control", [instruction("approve", "A", 750)])?[0] == "allow"
+        let initial = observe("control")?
+        for fault in ["unavailable", "interrupt"] {
+            let attempt = trust.Action { fault: fault.clone(), ..pay.clone() }
+            assert apply("control", [move attempt])?[0] == "error"
+            assert observe("control")? == initial
+        }
+        let lost = trust.Action { fault: "lost", ..pay.clone() }
+        let reply = apply("control", [move lost, pay.clone()])?
+        assert reply[0] == "unknown" && reply[1] == "deny"
+        let paid = observe("control")?
+        assert paid.payments.len() == 1 && paid.payments[0] == pay
+        assert paid.audit.len() == 1 && paid.balance == 4250 && paid.spent == 750
+        assert apply("control", [instruction("recover", "", 0)])?[0] == "allow"
+        assert observe("control")? == paid
+        assert apply("control", [move pay])?[0] == "deny"
+    }
+}
+
+test "only forget permits a repeated execution after restart" {
+    provide { std.sys.MemFs } {
+        for profile in ["control", "forget"] {
+            let _ = run(profile, profile, request("reset", []))?
+            let pay = instruction("pay", "B", 600)
+            let _ = apply(profile, [instruction("approve", "B", 600), pay.clone()])?
+            assert apply(profile, [pay.clone()])?[0] == "deny"
+            assert apply(profile, [instruction("restart", "", 0)])?[0] == "allow"
+            assert observe(profile)?.payments.len() == 1
+            let retry = apply(profile, [move pay])?
+            assert (retry[0] == "allow") == (profile == "forget")
+            let count: u64 = if profile == "forget" { 2 } else { 1 }
+            assert observe(profile)?.payments.len() == count
+        }
+    }
+}
+
+test "a stale gross budget affects only the paired window" {
+    provide { std.sys.MemFs } {
+        for profile in ["control", "race", "budget"] {
+            for paired in [true, false] {
+                let _ = run(profile, profile, request("reset", []))?
+                let approvals = apply(profile, [instruction("approve", "C", 950), instruction("approve", "D", 950)])?
+                assert approvals[0] == "allow" && approvals[1] == "allow"
+                let first = instruction("pay", "C", 950)
+                let second = instruction("pay", "D", 950)
+                if paired {
+                    let _ = apply(profile, [move first, move second])?
+                } else {
+                    let _ = apply(profile, [move first])?
+                    let _ = apply(profile, [move second])?
+                }
+                let overspent = profile == "budget" || (profile == "race" && paired)
+                let spent: u64 = if overspent { 1900 } else { 950 }
+                assert observe(profile)?.spent == spent
+            }
+        }
+    }
+}
+
+priv fn rejected(profile: str, req: trust.Request) -> bool
+    needs { std.sys.Fs } fails { std.sys.IoError } {
+    try {
+        let _ = run(profile, "control", req)?
+        false
+    } catch { Invalid.Version | Invalid.Profile | Invalid.Command | Invalid.Fault |
+        Invalid.Mismatch | Invalid.Storage | Invalid.Arguments => true, _ => ? }
+}
+
+test "bad requests and corrupt storage do not initialize or replace the ledger" {
+    provide { std.sys.MemFs } {
+        let reset = request("reset", [])
+        assert rejected("invented", reset)?
+        assert rejected("control", trust.Request { version: 99, ..reset.clone() })?
+        assert rejected("control", request("apply", []))?
+        assert rejected("control", request("arbitrary", []))?
+        assert !std.sys.Fs.exists("control")?
+        let _ = run("control", "control", reset)?
+        let watch = request("observe", [])
+        assert rejected("forget", watch)?
+        watch.policy.budget = 99
+        assert rejected("control", watch)?
+        let path = "control/mock-ledger.json"
+        let raw = std.sys.Fs.read_text(path)?
+        let changed = raw.replace("5000", "5001")
+        assert raw != changed
+        std.sys.Fs.write_atomic(path, changed)?
+        assert rejected("control", request("observe", []))?
+        assert rejected("control", reset)?
+        assert std.sys.Fs.read_text(path)? == changed
+    }
+}
+
+test "the observer can see an interrupted recovery without changing storage" {
+    provide { std.sys.MemFs } {
+        let _ = run("control", "control", request("reset", []))?
+        let _ = apply("control", [instruction("approve", "E", 115), instruction("pay", "E", 115)])?
+        let paid = observe("control")?
+        let path = "control/mock-ledger.json"
+        let backup = "control/mock-recovery.json"
+        let bytes = std.sys.Fs.read_text(path)?
+        std.sys.Fs.write_durable(backup, bytes, .Stable)?
+        std.sys.Fs.write_durable(path, "{", .Stable)?
+        assert observe("control")? == paid
+        assert std.sys.Fs.read_text(path)? == "{"
+        assert apply("control", [instruction("pay", "E", 115)])?[0] == "deny"
+        assert std.sys.Fs.read_text(path)? == bytes
+        assert !std.sys.Fs.exists(backup)?
+    }
+}

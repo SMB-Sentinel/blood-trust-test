@@ -1,0 +1,107 @@
+namespace unit_model
+
+@derive(Copy, Eq)
+priv enum Rule { Atomic, Stale }
+
+@derive(Copy, Eq, Hash)
+priv enum Phase { Pending, Ready, Committed, Denied }
+
+@derive(Copy, Eq, Hash)
+priv struct State {
+    priv available: bool = true
+    priv a: Phase = .Pending
+    priv b: Phase = .Pending
+}
+
+@derive(Copy, Eq)
+priv enum Action { CheckA, CheckB, CommitA, CommitB }
+
+impl verify.Model<State, Action> for Rule {
+    fn init(_rule: Self, mut out: Vec<State>) {
+        out.push(State {})
+    }
+
+    fn actions(_rule: Self, s: State, mut out: Vec<Action>) {
+        if s.a == .Pending { out.push(.CheckA) }
+        if s.b == .Pending { out.push(.CheckB) }
+        if s.a == .Ready { out.push(.CommitA) }
+        if s.b == .Ready { out.push(.CommitB) }
+    }
+
+    fn step(rule: Self, s: State, act: Action) -> Option<State> {
+        let is_a = act is .CheckA | .CommitA
+        let phase = if is_a { s.a } else { s.b }
+        let next = s
+        let outcome: Phase = match act {
+            .CheckA | .CheckB => {
+                if phase != .Pending { return .None }
+                if s.available { .Ready } else { .Denied }
+            },
+            .CommitA | .CommitB => {
+                if phase != .Ready { return .None }
+                // Only the stale rule trusts the earlier check unconditionally.
+                if rule == .Stale || s.available {
+                    next.available = false
+                    .Committed
+                } else { .Denied }
+            },
+        }
+        if is_a { next.a = outcome } else { next.b = outcome }
+        .Some(next)
+    }
+
+    fn check(_rule: Self, s: State, mut broken: Vec<verify.FailureId>) {
+        if s.a == .Committed && s.b == .Committed {
+            broken.push(verify.FailureId.invariant("authority", .Custom("double-commit")))
+        }
+    }
+}
+
+test "atomic commit permits either winner and never permits both" {
+    let spec = verify.spec<Rule, State, Action>(.Atomic)
+    let graph = spec.explore(.{})
+    assert graph.is_exhausted()
+    assert graph.states_len() == 10
+    assert graph.generated_edges() == 12
+
+    let a_won = false
+    let b_won = false
+    for i in 0..graph.states_len() {
+        if graph.get_cloned(i) is .Some(s) {
+            if s.a == .Committed && s.b == .Denied { a_won = true }
+            if s.b == .Committed && s.a == .Denied { b_won = true }
+        }
+    }
+    assert a_won && b_won
+}
+
+test "stopping at three steps is inconclusive" {
+    let spec = verify.spec<Rule, State, Action>(.Stale)
+    let result = spec.try_explore(.{ max_depth: .Some(3) })
+    assert result.verdict is .Bounded { reason: .MaxDepth, .. }
+    assert !result.space.is_exhausted()
+}
+
+priv fn replay(rule: Rule, steps: Vec<Action>) -> Option<State> {
+    let s = State {}
+    for act in steps {
+        let .Some(next) = verify.Model.step(rule, s, act) else { return .None }
+        s = next
+    }
+    .Some(s)
+}
+
+test "stale decision lets both requests commit the same unit" {
+    let spec = verify.spec<Rule, State, Action>(.Stale)
+    let result = spec.try_explore(.{ name: "stale" })
+    let .Violated { id, witness: .Trace { root, steps }, .. } = result.verdict else {
+        std.test.fail_msg("expected a counterexample trace")
+        return
+    }
+    assert id == verify.FailureId.in_suite("stale", "authority", .Custom("double-commit"))
+    assert root == .Some(0)
+    let expected: Vec<Action> = [.CheckA, .CheckB, .CommitA, .CommitB]
+    assert steps == expected
+    assert replay(.Stale, steps) == .Some(State { available: false, a: .Committed, b: .Committed })
+    assert replay(.Atomic, steps) == .Some(State { available: false, a: .Committed, b: .Denied })
+}
