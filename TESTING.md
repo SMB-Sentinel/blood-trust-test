@@ -45,4 +45,8 @@ A behavioral finding ends that case. A valid run may have fewer executed actions
 
 ## CI
 
-The [workflow](.github/workflows/tests.yml) runs the pinned installer, tests, comparison and separate model on Ubuntu. Its commands were exercised locally. Hosted Actions has not been verified. In downstream CI run the target command directly and retain its exit code, JSON output, fixture and adapter build ID. Do not run third-party executables with secrets.
+The [workflow](.github/workflows/tests.yml) runs the pinned installer, tests, comparison and separate model on GitHub-hosted Ubuntu 26.04 x64 for pushes and pull requests.
+
+If a run stays queued with no runner assigned, open [Local simulations](https://github.com/SMB-Sentinel/blood-trust-test/actions/workflows/tests.yml) and choose **Run workflow** on the same branch. Select the Ubuntu 24.04 option to try the other image. Both paths execute the same checks. The 15-minute timeout applies to execution. It cannot clear a job waiting for a runner.
+
+In downstream CI run the target command directly and retain its exit code, JSON output, fixture and adapter build ID. Do not run third-party executables with secrets.
