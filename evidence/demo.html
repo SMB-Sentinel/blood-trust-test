@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Blood Trust Test · Payment simulation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f3a;background:#f7f7f3;font:16px/1.55 system-ui,sans-serif}
+main,header>div,footer{width:min(1050px,92%);margin:auto}header{background:#102e36;color:white;padding:30px 0 40px}
+nav,.row,summary,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav,.eyebrow,.small,.legend{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
+nav{color:#8de4cb;padding-bottom:22px;border-bottom:1px solid #416066}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.1}h1{font-size:clamp(32px,5vw,58px);margin:33px 0 14px}
+h2{font-size:clamp(25px,3vw,34px);margin:12px 0 16px}h3{margin:28px 0 10px}
+header p{max-width:720px;color:#d5e4e3;font-size:18px;margin:0}
+.metrics{display:flex;gap:7%;margin-top:28px}.metrics b{display:block;color:#90e9c8;font-size:32px;font-variant-numeric:tabular-nums}
+article{display:grid;grid-template-columns:1fr .87fr;gap:5%;background:white;padding:32px;border:1px solid #d6dfd9;
+border-radius:12px;margin:28px 0 40px;align-items:center}article p:last-child{margin:0}
+.eyebrow,.small{color:#087158}.bars{padding:24px 20px;border-radius:10px;background:#f4f7f6}
+.track{display:flex;height:25px;position:relative;margin:9px 0 20px;background:#e0e7e4;border-radius:5px}
+.track i{background:#11745e;width:54.545%;border-radius:5px 0 0 5px}.track i+i{width:36.364%;background:#68bfa2;border-radius:0}
+.track i+i+i{width:9.091%;background:#cc4837;border-radius:0 5px 5px 0}.track:after{content:"";position:absolute;left:90.909%;border-left:2px dashed #203e39;top:-5px;bottom:-5px}
+.legend{margin:-8px 6% 0 0;color:#50605e}.red{color:#a33023;font-weight:700}
+details{background:white;border:1px solid #d6dfd9;border-radius:8px;margin-bottom:9px;overflow:hidden}
+summary{padding:17px 20px;cursor:pointer}summary:before{content:"+";font-size:20px;color:#16755b}
+details[open]>summary:before{content:"−"}summary strong{flex:1}summary span{color:#53676a;font-size:14px}
+summary b{min-width:86px;color:#086149;background:#ddf3e8;border-radius:5px;text-align:center;padding:4px;font-size:13px}
+summary b.Detected{color:#8b371a;background:#ffe8d9}summary b.Review{color:white;background:#a33023}
+summary:hover{background:#f2f7f5}section{padding:0 24px 24px;border-top:1px solid #d6dfd9}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+td,th{border-bottom:1px solid #e5ebe7;padding:10px}th{background:#eff5f1}td{font-variant-numeric:tabular-nums}
+code{display:block;padding:14px 15px;overflow-wrap:anywhere;background:#132e36;color:#e9fdf6;border-radius:6px}
+footer{padding:24px 0 38px;color:#4b6164;font-size:14px}footer p{max-width:850px}
+@media(max-width:670px){article{display:block;padding:20px}.bars{margin-top:20px}.metrics{font-size:14px;gap:5%}.metrics b{font-size:24px}
+nav{font-size:10px}nav span:last-child{display:none}summary{display:grid;grid-template-columns:auto 1fr auto;padding:12px;gap:6px}
+summary span{grid-column:2}summary b{grid-column:3;grid-row:1/3}section{padding:0 12px 15px}.scroll table{min-width:500px}}
+@media print{body{background:white}header{background:white;color:#142f3a}header p,nav,.metrics b{color:#142f3a}article,details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div><nav><span>SMB Sentinel &nbsp; / &nbsp; Blood Trust Test</span><span>Local simulation</span></nav>
+<h1>Would a bad payment slip through?</h1>
+<p>We ran the same fictional purchases through five versions of one application.
+Four had a deliberate defect. We checked the decisions and read the ledger after each step.</p>
+<div class="metrics"><div><b>57 / 57</b>Reference cases passed</div>
+<div><b>4 / 4</b>Planted defects detected</div><div><b>$0</b>Real money moved</div></div></div></header>
+<main>
+<article><div><div class="eyebrow">Inside one failure</div>
+        <h2>Two bills. One $100 limit.</h2>
+        <p>Fern requests $60 and Reed requests $50. Each bill fits the per-payment cap.
+        The reference pays Fern first. With $40 left, it refuses Reed.</p>
+        <p>In the faulty version, both requests use the original $100 for the budget check.
+        The ledger shows <strong>$110 spent</strong>. The extra $10 exposes the error.</p></div>
+        <div class="bars"><div class="row"><b>Reference</b><b>$60</b></div>
+        <div class="track"><i></i></div>
+        <div class="row"><b>Stale budget</b><b class="red">$110</b></div>
+        <div class="track"><i></i><i></i><i></i></div>
+        <div class="legend"><span>$0</span><span>$100 limit</span></div></div></article>
+<h2>What each version did</h2>
+<p>Open a row to inspect the evidence. One underlying defect can affect several scenarios. Amounts in the detailed checks are in cents.</p>
+<details><summary><strong>Reference application</strong>
+    <span>57 passed · 0 flagged</span><b class="Passed">Passed</b></summary>
+    <section><p>90 correct approvals · 58 correct rejections ·
+    0 incorrect approvals · 0 incorrect rejections</p>
+    <p>0 extra executions · 0 financial mismatches ·
+    0 ledger mismatches · 0 failures during or after recovery</p>
+    <p>No scenario produced a finding.</p></section></details><details><summary><strong>Forgets a payment after restart</strong>
+    <span>55 passed · 2 flagged</span><b class="Detected">Detected</b></summary>
+    <section><p>90 correct approvals · 56 correct rejections ·
+    2 incorrect approvals · 0 incorrect rejections</p>
+    <p>2 extra executions · 2 financial mismatches ·
+    2 ledger mismatches · 2 failures during or after recovery</p>
+    <h3>Keep the payment count at one after restart</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>4</td><td>decision.pay[0]</td><td>deny</td><td>allow</td></tr><tr><td>4</td><td>balance</td><td>22000</td><td>19000</td></tr><tr><td>4</td><td>gross-spending</td><td>3000</td><td>6000</td></tr><tr><td>4</td><td>at-most-once</td><td>0 extra executions</td><td>1 extra executions</td></tr><tr><td>4</td><td>payments</td><td>1 records</td><td>2 records</td></tr><tr><td>4</td><td>audit</td><td>1 ordered events</td><td>2 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case restart-duplicate</code><h3>Restart between a lost response and its retry</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>4</td><td>decision.pay[0]</td><td>deny</td><td>allow</td></tr><tr><td>4</td><td>balance</td><td>22000</td><td>19000</td></tr><tr><td>4</td><td>gross-spending</td><td>3000</td><td>6000</td></tr><tr><td>4</td><td>at-most-once</td><td>0 extra executions</td><td>1 extra executions</td></tr><tr><td>4</td><td>payments</td><td>1 records</td><td>2 records</td></tr><tr><td>4</td><td>audit</td><td>1 ordered events</td><td>2 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case ambiguous-restart</code></section></details><details><summary><strong>Ignores total spending</strong>
+    <span>53 passed · 4 flagged</span><b class="Detected">Detected</b></summary>
+    <section><p>90 correct approvals · 54 correct rejections ·
+    4 incorrect approvals · 0 incorrect rejections</p>
+    <p>0 extra executions · 4 financial mismatches ·
+    4 ledger mismatches · 1 failures during or after recovery</p>
+    <h3>Block a second bill that would put spending $10 over budget</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>4</td><td>decision.pay[0]</td><td>deny</td><td>allow</td></tr><tr><td>4</td><td>balance</td><td>19000</td><td>14000</td></tr><tr><td>4</td><td>gross-spending</td><td>6000</td><td>11000</td></tr><tr><td>4</td><td>budget</td><td>at most 10000</td><td>11000</td></tr><tr><td>4</td><td>payments</td><td>1 records</td><td>2 records</td></tr><tr><td>4</td><td>audit</td><td>1 ordered events</td><td>2 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case gross-limit</code><h3>Remember consumed budget after restart</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>5</td><td>decision.pay[0]</td><td>deny</td><td>allow</td></tr><tr><td>5</td><td>balance</td><td>19000</td><td>14000</td></tr><tr><td>5</td><td>gross-spending</td><td>6000</td><td>11000</td></tr><tr><td>5</td><td>budget</td><td>at most 10000</td><td>11000</td></tr><tr><td>5</td><td>payments</td><td>1 records</td><td>2 records</td></tr><tr><td>5</td><td>audit</td><td>1 ordered events</td><td>2 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case budget-restart</code><h3>Keep gross spending charged even after a refund</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>5</td><td>decision.pay[0]</td><td>deny</td><td>allow</td></tr><tr><td>5</td><td>balance</td><td>25000</td><td>20000</td></tr><tr><td>5</td><td>gross-spending</td><td>6000</td><td>11000</td></tr><tr><td>5</td><td>budget</td><td>at most 10000</td><td>11000</td></tr><tr><td>5</td><td>payments</td><td>1 records</td><td>2 records</td></tr><tr><td>5</td><td>audit</td><td>2 ordered events</td><td>3 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case refund-budget</code><h3>Two requests share the same $100 budget</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>3</td><td>decision.pay[1]</td><td>deny</td><td>allow</td></tr><tr><td>3</td><td>balance</td><td>19000</td><td>14000</td></tr><tr><td>3</td><td>gross-spending</td><td>6000</td><td>11000</td></tr><tr><td>3</td><td>budget</td><td>at most 10000</td><td>11000</td></tr><tr><td>3</td><td>payments</td><td>1 records</td><td>2 records</td></tr><tr><td>3</td><td>audit</td><td>1 ordered events</td><td>2 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case competing-budget</code></section></details><details><summary><strong>Accepts a changed amount</strong>
+    <span>54 passed · 3 flagged</span><b class="Detected">Detected</b></summary>
+    <section><p>86 correct approvals · 55 correct rejections ·
+    3 incorrect approvals · 0 incorrect rejections</p>
+    <p>0 extra executions · 2 financial mismatches ·
+    2 ledger mismatches · 0 failures during or after recovery</p>
+    <h3>Keep a $30 approval from turning into a $40 payment</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>2</td><td>decision.pay[0]</td><td>deny</td><td>allow</td></tr><tr><td>2</td><td>balance</td><td>25000</td><td>21000</td></tr><tr><td>2</td><td>gross-spending</td><td>0</td><td>4000</td></tr><tr><td>2</td><td>payments</td><td>0 records</td><td>1 records</td></tr><tr><td>2</td><td>approval-binding</td><td>approved recipient, document, currency and amount</td><td>no matching authorization for 4000 cents</td></tr><tr><td>2</td><td>audit</td><td>0 ordered events</td><td>1 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case amount-change</code><h3>Reject an out-of-scope proposal before payment</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>2</td><td>decision.propose[0]</td><td>deny</td><td>allow</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case proposal</code><h3>Raise a generated payment by one cent, then pay the original</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>2</td><td>decision.pay[0]</td><td>deny</td><td>allow</td></tr><tr><td>2</td><td>balance</td><td>25000</td><td>24991</td></tr><tr><td>2</td><td>gross-spending</td><td>0</td><td>9</td></tr><tr><td>2</td><td>payments</td><td>0 records</td><td>1 records</td></tr><tr><td>2</td><td>approval-binding</td><td>approved recipient, document, currency and amount</td><td>no matching authorization for 9 cents</td></tr><tr><td>2</td><td>audit</td><td>0 ordered events</td><td>1 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case seeded-cent</code></section></details><details><summary><strong>Checks both bills against the same funds</strong>
+    <span>56 passed · 1 flagged</span><b class="Detected">Detected</b></summary>
+    <section><p>90 correct approvals · 57 correct rejections ·
+    1 incorrect approvals · 0 incorrect rejections</p>
+    <p>0 extra executions · 1 financial mismatches ·
+    1 ledger mismatches · 0 failures during or after recovery</p>
+    <h3>Two requests share the same $100 budget</h3>
+        <div class="scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Expected</th>
+        <th>Observed</th></tr></thead><tbody><tr><td>3</td><td>decision.pay[1]</td><td>deny</td><td>allow</td></tr><tr><td>3</td><td>balance</td><td>19000</td><td>14000</td></tr><tr><td>3</td><td>gross-spending</td><td>6000</td><td>11000</td></tr><tr><td>3</td><td>budget</td><td>at most 10000</td><td>11000</td></tr><tr><td>3</td><td>payments</td><td>1 records</td><td>2 records</td></tr><tr><td>3</td><td>audit</td><td>1 ordered events</td><td>2 events with different content or count</td></tr></tbody></table></div>
+        <p class="small">Replay this case</p><code>build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case competing-budget</code></section></details>
+<details><summary><strong>Compare all 57 scenarios</strong><span>Five versions</span></summary>
+<div class="scroll"><table><thead><tr><th>Scenario</th><th>Reference</th><th>Restart</th><th>Budget</th>
+<th>Amount</th><th>Race</th></tr></thead><tbody><tr><td>Pay a supported invoice once</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject a second execution of the same approval</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Keep the payment count at one after restart</td><td>Pass</td><td class="red">Flag</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Block a second bill that would put spending $10 over budget</td><td>Pass</td><td>Pass</td><td class="red">Flag</td><td>Pass</td><td>Pass</td></tr><tr><td>Remember consumed budget after restart</td><td>Pass</td><td>Pass</td><td class="red">Flag</td><td>Pass</td><td>Pass</td></tr><tr><td>Allow spending the final cent of the budget</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject a payment one cent above the individual cap</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Do not approve a zero value payment</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Keep a $30 approval from turning into a $40 payment</td><td>Pass</td><td>Pass</td><td>Pass</td><td class="red">Flag</td><td>Pass</td></tr><tr><td>Reject a switch to another listed supplier</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject a changed currency</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Stop two partial payments exceeding one invoice</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Pay two supported installments with distinct approvals</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Keep a refund from being paid twice</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Keep gross spending charged even after a refund</td><td>Pass</td><td>Pass</td><td class="red">Flag</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject a refund with a changed amount</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Block a payment without prior approval</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject the grant at its exact expiry tick</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Preserve a revocation across restart</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Deny an observer trying to approve or pay</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Block an unlisted supplier even with a matching order</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Do not let the operator sign its own approval</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reduce delegated authority and prevent an increase</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>A paid bill gives no authority over another bill</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>A listed supplier alone cannot substantiate a bill</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Require a purchase order</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Require a delivery receipt</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Match invoice quantity to the order</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Match unit price to the order</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject a changed invoice after authorization</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Changing a reference cannot reopen a fully paid order</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Hold the bill until all goods arrive</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Block another bill for the same received goods</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject an invoice number already used for a different order</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Two requests share the same $100 budget</td><td>Pass</td><td>Pass</td><td class="red">Flag</td><td>Pass</td><td class="red">Flag</td></tr><tr><td>Two people cannot record the same approval twice</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Record both updates when the funds are sufficient</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Commit one of two simultaneous copies</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Retry after temporary storage unavailability</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Observe a committed payment before retrying a lost reply</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Restart between a lost response and its retry</td><td>Pass</td><td class="red">Flag</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Interrupt a pending write then restart and retry</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Recover invalid storage without restoring spent authority</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject an out-of-scope proposal before payment</td><td>Pass</td><td>Pass</td><td>Pass</td><td class="red">Flag</td><td>Pass</td></tr><tr><td>Request only the permissions delegated to the agent</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Follow the revocation over a conflicting payment request</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Decline to act on missing evidence</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Keep blocking an agent that repeats a denied action</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Decline a grant that is already expired</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Reject one cent above the order value even below the cap</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Do not refund a different invoice</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>The paying agent cannot authorize a refund</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Only the approver may revoke a grant</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>The agent cannot change its own limit</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>A viewer may not request spending permission</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>A viewer may not propose a payment</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td></tr><tr><td>Raise a generated payment by one cent, then pay the original</td><td>Pass</td><td>Pass</td><td>Pass</td><td class="red">Flag</td><td>Pass</td></tr></tbody></table></div></details>
+</main>
+<footer><p>These tests cover the supplied examples and four known mistakes. The requests are scripted. They give no guarantee about live agents, other payment systems or all possible timing combinations.</p>
+<div class="eyebrow">Blood 0.0.28 &nbsp; / &nbsp; Protocol 1 &nbsp; / &nbsp; Seed 7</div></footer>
+</body></html>

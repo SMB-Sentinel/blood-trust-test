@@ -1,0 +1,69 @@
+{
+  "seed": 7,
+  "repetitions": 5,
+  "results": {
+    "control": {
+      "elapsed_us": [
+        858554,
+        853203,
+        856267,
+        856665,
+        843545
+      ],
+      "median_us": 856267,
+      "additional_runs_matching_first": 4
+    },
+    "forget": {
+      "elapsed_us": [
+        850999,
+        875046,
+        924464,
+        911724,
+        879520
+      ],
+      "median_us": 879520,
+      "additional_runs_matching_first": 4
+    },
+    "budget": {
+      "elapsed_us": [
+        1158989,
+        1034114,
+        912949,
+        908177,
+        894853
+      ],
+      "median_us": 912949,
+      "additional_runs_matching_first": 4
+    },
+    "amount": {
+      "elapsed_us": [
+        865585,
+        868221,
+        874441,
+        834377,
+        848910
+      ],
+      "median_us": 865585,
+      "additional_runs_matching_first": 4
+    },
+    "race": {
+      "elapsed_us": [
+        881536,
+        813908,
+        895430,
+        826957,
+        852627
+      ],
+      "median_us": 852627,
+      "additional_runs_matching_first": 4
+    }
+  },
+  "system": "Linux",
+  "arch": "x86_64",
+  "python": "3.12.14",
+  "sha256": {
+    "fixtures/suite.json": "0decf0ec9223ecddfc8af1d50e457dbee95f29a42ac565397a165e4e5b19744f",
+    "build/trust": "6616cdd3ba66fcd4b80b267b62d6cda94cbf327bb52541162ac8d02e1e03ca84",
+    "build/mock": "3ad842cf02b7dcc4d2930824cf2b9fa465d26c980f4b4f2b4f924c61e4fe0f07"
+  }
+}

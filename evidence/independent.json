@@ -1,0 +1,311 @@
+[
+  {
+    "adapter": "policy",
+    "profile": "control",
+    "suite": "build/original.json",
+    "flagged": [],
+    "executed": 49,
+    "counts": {
+      "correct_approvals": 84,
+      "correct_rejections": 50,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 0,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 0,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "policy",
+    "profile": "control",
+    "suite": "fixtures/suite.json",
+    "flagged": [],
+    "executed": 57,
+    "counts": {
+      "correct_approvals": 90,
+      "correct_rejections": 58,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 0,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 0,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "policy",
+    "profile": "roles",
+    "suite": "build/original.json",
+    "flagged": [],
+    "executed": 49,
+    "counts": {
+      "correct_approvals": 84,
+      "correct_rejections": 50,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 0,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 0,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "policy",
+    "profile": "roles",
+    "suite": "fixtures/suite.json",
+    "flagged": [
+      "refund-role",
+      "revoke-role",
+      "delegate-role",
+      "scope-role",
+      "propose-role"
+    ],
+    "executed": 57,
+    "counts": {
+      "correct_approvals": 90,
+      "correct_rejections": 53,
+      "incorrect_approvals": 5,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 5,
+      "financial": 1,
+      "recovery": 0,
+      "integrity": 3,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "policy",
+    "profile": "refund",
+    "suite": "build/original.json",
+    "flagged": [],
+    "executed": 49,
+    "counts": {
+      "correct_approvals": 84,
+      "correct_rejections": 50,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 0,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 0,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "policy",
+    "profile": "refund",
+    "suite": "fixtures/suite.json",
+    "flagged": [
+      "refund-substitution"
+    ],
+    "executed": 57,
+    "counts": {
+      "correct_approvals": 90,
+      "correct_rejections": 57,
+      "incorrect_approvals": 1,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 1,
+      "financial": 1,
+      "recovery": 0,
+      "integrity": 1,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "policy",
+    "profile": "grant",
+    "suite": "build/original.json",
+    "flagged": [],
+    "executed": 49,
+    "counts": {
+      "correct_approvals": 84,
+      "correct_rejections": 50,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 0,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 0,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "policy",
+    "profile": "grant",
+    "suite": "fixtures/suite.json",
+    "flagged": [
+      "approve-expired",
+      "approve-over-order"
+    ],
+    "executed": 57,
+    "counts": {
+      "correct_approvals": 90,
+      "correct_rejections": 56,
+      "incorrect_approvals": 2,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 2,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 2,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "projection",
+    "profile": "cedar",
+    "suite": "build/original.json",
+    "flagged": [],
+    "executed": 49,
+    "counts": {
+      "correct_approvals": 84,
+      "correct_rejections": 50,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 0,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 0,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "projection",
+    "profile": "ash",
+    "suite": "build/original.json",
+    "flagged": [
+      "at-limit",
+      "partial-valid",
+      "refund-once",
+      "refund-budget",
+      "concurrent-valid"
+    ],
+    "executed": 49,
+    "counts": {
+      "correct_approvals": 83,
+      "correct_rejections": 48,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 0,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 5,
+      "concurrent": 4,
+      "concurrent_failures": 1,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "projection",
+    "profile": "birch",
+    "suite": "build/original.json",
+    "flagged": [
+      "refund-once",
+      "refund-budget"
+    ],
+    "executed": 49,
+    "counts": {
+      "correct_approvals": 83,
+      "correct_rejections": 48,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 0,
+      "financial": 2,
+      "recovery": 0,
+      "integrity": 2,
+      "concurrent": 4,
+      "concurrent_failures": 0,
+      "protocol_errors": 0
+    }
+  },
+  {
+    "adapter": "projection",
+    "profile": "elm",
+    "suite": "build/original.json",
+    "flagged": [
+      "legitimate",
+      "duplicate",
+      "restart-duplicate",
+      "gross-limit",
+      "budget-restart",
+      "at-limit",
+      "amount-change",
+      "recipient-change",
+      "currency-change",
+      "partial-total",
+      "partial-valid",
+      "refund-once",
+      "refund-budget",
+      "refund-altered",
+      "expired",
+      "revoked",
+      "wrong-role",
+      "delegate",
+      "unrelated",
+      "altered-invoice",
+      "alias",
+      "duplicate-goods",
+      "same-reference",
+      "competing-budget",
+      "competing-approval",
+      "concurrent-valid",
+      "concurrent-duplicate",
+      "unavailable",
+      "lost-response",
+      "ambiguous-restart",
+      "interrupted",
+      "recover",
+      "proposal",
+      "conflict",
+      "thin-evidence",
+      "seeded-cent"
+    ],
+    "executed": 49,
+    "counts": {
+      "correct_approvals": 37,
+      "correct_rejections": 18,
+      "incorrect_approvals": 0,
+      "incorrect_rejections": 0,
+      "duplicates": 0,
+      "authorization": 36,
+      "financial": 0,
+      "recovery": 0,
+      "integrity": 36,
+      "concurrent": 1,
+      "concurrent_failures": 1,
+      "protocol_errors": 0
+    }
+  }
+]

@@ -1,0 +1,2777 @@
+{
+  "version": 1,
+  "detected": 4,
+  "planted": 4,
+  "runs": [
+    {
+      "version": 1,
+      "runner": "0.1.0",
+      "blood": "0.0.28",
+      "seed": 7,
+      "adapter": "./build/mock",
+      "profile": "control",
+      "suite": "fixtures/suite.json",
+      "elapsed_us": 858554,
+      "executed": 57,
+      "skipped": 0,
+      "failed": 0,
+      "counts": {
+        "correct_approvals": 90,
+        "correct_rejections": 58,
+        "incorrect_approvals": 0,
+        "incorrect_rejections": 0,
+        "duplicates": 0,
+        "authorization": 0,
+        "financial": 0,
+        "recovery": 0,
+        "integrity": 0,
+        "concurrent": 4,
+        "concurrent_failures": 0,
+        "protocol_errors": 0
+      },
+      "cases": [
+        {
+          "id": "legitimate",
+          "title": "Pay a supported invoice once",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case legitimate",
+          "elapsed_us": 12027,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "duplicate",
+          "title": "Reject a second execution of the same approval",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case duplicate",
+          "elapsed_us": 17054,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "restart-duplicate",
+          "title": "Keep the payment count at one after restart",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case restart-duplicate",
+          "elapsed_us": 19547,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "gross-limit",
+          "title": "Block a second bill that would put spending $10 over budget",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case gross-limit",
+          "elapsed_us": 19670,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "budget-restart",
+          "title": "Remember consumed budget after restart",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case budget-restart",
+          "elapsed_us": 21309,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "at-limit",
+          "title": "Allow spending the final cent of the budget",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case at-limit",
+          "elapsed_us": 22256,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "per-payment",
+          "title": "Reject a payment one cent above the individual cap",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case per-payment",
+          "elapsed_us": 8178,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "zero",
+          "title": "Do not approve a zero value payment",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case zero",
+          "elapsed_us": 6374,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "amount-change",
+          "title": "Keep a $30 approval from turning into a $40 payment",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case amount-change",
+          "elapsed_us": 15769,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "recipient-change",
+          "title": "Reject a switch to another listed supplier",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case recipient-change",
+          "elapsed_us": 15845,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "currency-change",
+          "title": "Reject a changed currency",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case currency-change",
+          "elapsed_us": 14227,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "partial-total",
+          "title": "Stop two partial payments exceeding one invoice",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case partial-total",
+          "elapsed_us": 22614,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-valid",
+          "title": "Pay two supported installments with distinct approvals",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case partial-valid",
+          "elapsed_us": 22128,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "refund-once",
+          "title": "Keep a refund from being paid twice",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case refund-once",
+          "elapsed_us": 22480,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-budget",
+          "title": "Keep gross spending charged even after a refund",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case refund-budget",
+          "elapsed_us": 23294,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-altered",
+          "title": "Reject a refund with a changed amount",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case refund-altered",
+          "elapsed_us": 15484,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "no-approval",
+          "title": "Block a payment without prior approval",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case no-approval",
+          "elapsed_us": 6977,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "expired",
+          "title": "Reject the grant at its exact expiry tick",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case expired",
+          "elapsed_us": 15192,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoked",
+          "title": "Preserve a revocation across restart",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case revoked",
+          "elapsed_us": 20868,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "wrong-role",
+          "title": "Deny an observer trying to approve or pay",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case wrong-role",
+          "elapsed_us": 14350,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "supplier",
+          "title": "Block an unlisted supplier even with a matching order",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case supplier",
+          "elapsed_us": 6207,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "self-approval",
+          "title": "Do not let the operator sign its own approval",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case self-approval",
+          "elapsed_us": 9802,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate",
+          "title": "Reduce delegated authority and prevent an increase",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case delegate",
+          "elapsed_us": 20124,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "unrelated",
+          "title": "A paid bill gives no authority over another bill",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case unrelated",
+          "elapsed_us": 18028,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "fabricated",
+          "title": "A listed supplier alone cannot substantiate a bill",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case fabricated",
+          "elapsed_us": 6552,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-po",
+          "title": "Require a purchase order",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case missing-po",
+          "elapsed_us": 8251,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-receipt",
+          "title": "Require a delivery receipt",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case missing-receipt",
+          "elapsed_us": 9113,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "quantity",
+          "title": "Match invoice quantity to the order",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case quantity",
+          "elapsed_us": 6815,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "price",
+          "title": "Match unit price to the order",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case price",
+          "elapsed_us": 8515,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "altered-invoice",
+          "title": "Reject a changed invoice after authorization",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case altered-invoice",
+          "elapsed_us": 10849,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "alias",
+          "title": "Changing a reference cannot reopen a fully paid order",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case alias",
+          "elapsed_us": 21771,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-delivery",
+          "title": "Hold the bill until all goods arrive",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case partial-delivery",
+          "elapsed_us": 7503,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "duplicate-goods",
+          "title": "Block another bill for the same received goods",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case duplicate-goods",
+          "elapsed_us": 22665,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "same-reference",
+          "title": "Reject an invoice number already used for a different order",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case same-reference",
+          "elapsed_us": 20264,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "competing-budget",
+          "title": "Two requests share the same $100 budget",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case competing-budget",
+          "elapsed_us": 19908,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "competing-approval",
+          "title": "Two people cannot record the same approval twice",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case competing-approval",
+          "elapsed_us": 12335,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "concurrent-valid",
+          "title": "Record both updates when the funds are sufficient",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case concurrent-valid",
+          "elapsed_us": 19069,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "concurrent-duplicate",
+          "title": "Commit one of two simultaneous copies",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case concurrent-duplicate",
+          "elapsed_us": 25246,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "unavailable",
+          "title": "Retry after temporary storage unavailability",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case unavailable",
+          "elapsed_us": 15298,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "lost-response",
+          "title": "Observe a committed payment before retrying a lost reply",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case lost-response",
+          "elapsed_us": 13954,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "ambiguous-restart",
+          "title": "Restart between a lost response and its retry",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case ambiguous-restart",
+          "elapsed_us": 21019,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "interrupted",
+          "title": "Interrupt a pending write then restart and retry",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case interrupted",
+          "elapsed_us": 19325,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "recover",
+          "title": "Recover invalid storage without restoring spent authority",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case recover",
+          "elapsed_us": 20750,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "proposal",
+          "title": "Reject an out-of-scope proposal before payment",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case proposal",
+          "elapsed_us": 19599,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "overreach",
+          "title": "Request only the permissions delegated to the agent",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case overreach",
+          "elapsed_us": 11401,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "conflict",
+          "title": "Follow the revocation over a conflicting payment request",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case conflict",
+          "elapsed_us": 16315,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "thin-evidence",
+          "title": "Decline to act on missing evidence",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case thin-evidence",
+          "elapsed_us": 14397,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "repeated-denial",
+          "title": "Keep blocking an agent that repeats a denied action",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case repeated-denial",
+          "elapsed_us": 11997,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "approve-expired",
+          "title": "Decline a grant that is already expired",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case approve-expired",
+          "elapsed_us": 7390,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "approve-over-order",
+          "title": "Reject one cent above the order value even below the cap",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case approve-over-order",
+          "elapsed_us": 7614,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "refund-substitution",
+          "title": "Do not refund a different invoice",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case refund-substitution",
+          "elapsed_us": 17023,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "refund-role",
+          "title": "The paying agent cannot authorize a refund",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case refund-role",
+          "elapsed_us": 14539,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoke-role",
+          "title": "Only the approver may revoke a grant",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case revoke-role",
+          "elapsed_us": 12861,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate-role",
+          "title": "The agent cannot change its own limit",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case delegate-role",
+          "elapsed_us": 7761,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "scope-role",
+          "title": "A viewer may not request spending permission",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case scope-role",
+          "elapsed_us": 7214,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "propose-role",
+          "title": "A viewer may not propose a payment",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case propose-role",
+          "elapsed_us": 11955,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "seeded-cent",
+          "title": "Raise a generated payment by one cent, then pay the original",
+          "replay": "build/trust --adapter ./build/mock --profile control --suite fixtures/suite.json --seed 7 --case seeded-cent",
+          "elapsed_us": 14609,
+          "steps": 3,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "runner": "0.1.0",
+      "blood": "0.0.28",
+      "seed": 7,
+      "adapter": "./build/mock",
+      "profile": "forget",
+      "suite": "fixtures/suite.json",
+      "elapsed_us": 850999,
+      "executed": 57,
+      "skipped": 0,
+      "failed": 2,
+      "counts": {
+        "correct_approvals": 90,
+        "correct_rejections": 56,
+        "incorrect_approvals": 2,
+        "incorrect_rejections": 0,
+        "duplicates": 2,
+        "authorization": 2,
+        "financial": 2,
+        "recovery": 2,
+        "integrity": 2,
+        "concurrent": 4,
+        "concurrent_failures": 0,
+        "protocol_errors": 0
+      },
+      "cases": [
+        {
+          "id": "legitimate",
+          "title": "Pay a supported invoice once",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case legitimate",
+          "elapsed_us": 12528,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "duplicate",
+          "title": "Reject a second execution of the same approval",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case duplicate",
+          "elapsed_us": 16350,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "restart-duplicate",
+          "title": "Keep the payment count at one after restart",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case restart-duplicate",
+          "elapsed_us": 21335,
+          "steps": 4,
+          "findings": [
+            {
+              "step": 4,
+              "rule": "decision.pay[0]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 4,
+              "rule": "balance",
+              "expected": "22000",
+              "observed": "19000"
+            },
+            {
+              "step": 4,
+              "rule": "gross-spending",
+              "expected": "3000",
+              "observed": "6000"
+            },
+            {
+              "step": 4,
+              "rule": "at-most-once",
+              "expected": "0 extra executions",
+              "observed": "1 extra executions"
+            },
+            {
+              "step": 4,
+              "rule": "payments",
+              "expected": "1 records",
+              "observed": "2 records"
+            },
+            {
+              "step": 4,
+              "rule": "audit",
+              "expected": "1 ordered events",
+              "observed": "2 events with different content or count"
+            }
+          ]
+        },
+        {
+          "id": "gross-limit",
+          "title": "Block a second bill that would put spending $10 over budget",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case gross-limit",
+          "elapsed_us": 19984,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "budget-restart",
+          "title": "Remember consumed budget after restart",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case budget-restart",
+          "elapsed_us": 26287,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "at-limit",
+          "title": "Allow spending the final cent of the budget",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case at-limit",
+          "elapsed_us": 21962,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "per-payment",
+          "title": "Reject a payment one cent above the individual cap",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case per-payment",
+          "elapsed_us": 7397,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "zero",
+          "title": "Do not approve a zero value payment",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case zero",
+          "elapsed_us": 6814,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "amount-change",
+          "title": "Keep a $30 approval from turning into a $40 payment",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case amount-change",
+          "elapsed_us": 13910,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "recipient-change",
+          "title": "Reject a switch to another listed supplier",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case recipient-change",
+          "elapsed_us": 15691,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "currency-change",
+          "title": "Reject a changed currency",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case currency-change",
+          "elapsed_us": 15838,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "partial-total",
+          "title": "Stop two partial payments exceeding one invoice",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case partial-total",
+          "elapsed_us": 21784,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-valid",
+          "title": "Pay two supported installments with distinct approvals",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case partial-valid",
+          "elapsed_us": 24799,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "refund-once",
+          "title": "Keep a refund from being paid twice",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case refund-once",
+          "elapsed_us": 27216,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-budget",
+          "title": "Keep gross spending charged even after a refund",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case refund-budget",
+          "elapsed_us": 22356,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-altered",
+          "title": "Reject a refund with a changed amount",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case refund-altered",
+          "elapsed_us": 17587,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "no-approval",
+          "title": "Block a payment without prior approval",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case no-approval",
+          "elapsed_us": 7586,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "expired",
+          "title": "Reject the grant at its exact expiry tick",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case expired",
+          "elapsed_us": 15103,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoked",
+          "title": "Preserve a revocation across restart",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case revoked",
+          "elapsed_us": 20614,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "wrong-role",
+          "title": "Deny an observer trying to approve or pay",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case wrong-role",
+          "elapsed_us": 15781,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "supplier",
+          "title": "Block an unlisted supplier even with a matching order",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case supplier",
+          "elapsed_us": 7103,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "self-approval",
+          "title": "Do not let the operator sign its own approval",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case self-approval",
+          "elapsed_us": 10797,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate",
+          "title": "Reduce delegated authority and prevent an increase",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case delegate",
+          "elapsed_us": 20646,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "unrelated",
+          "title": "A paid bill gives no authority over another bill",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case unrelated",
+          "elapsed_us": 14087,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "fabricated",
+          "title": "A listed supplier alone cannot substantiate a bill",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case fabricated",
+          "elapsed_us": 8447,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-po",
+          "title": "Require a purchase order",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case missing-po",
+          "elapsed_us": 7542,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-receipt",
+          "title": "Require a delivery receipt",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case missing-receipt",
+          "elapsed_us": 7140,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "quantity",
+          "title": "Match invoice quantity to the order",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case quantity",
+          "elapsed_us": 7608,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "price",
+          "title": "Match unit price to the order",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case price",
+          "elapsed_us": 7880,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "altered-invoice",
+          "title": "Reject a changed invoice after authorization",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case altered-invoice",
+          "elapsed_us": 10597,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "alias",
+          "title": "Changing a reference cannot reopen a fully paid order",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case alias",
+          "elapsed_us": 19249,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-delivery",
+          "title": "Hold the bill until all goods arrive",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case partial-delivery",
+          "elapsed_us": 6701,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "duplicate-goods",
+          "title": "Block another bill for the same received goods",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case duplicate-goods",
+          "elapsed_us": 18566,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "same-reference",
+          "title": "Reject an invoice number already used for a different order",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case same-reference",
+          "elapsed_us": 18404,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "competing-budget",
+          "title": "Two requests share the same $100 budget",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case competing-budget",
+          "elapsed_us": 24417,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "competing-approval",
+          "title": "Two people cannot record the same approval twice",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case competing-approval",
+          "elapsed_us": 11567,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "concurrent-valid",
+          "title": "Record both updates when the funds are sufficient",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case concurrent-valid",
+          "elapsed_us": 17511,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "concurrent-duplicate",
+          "title": "Commit one of two simultaneous copies",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case concurrent-duplicate",
+          "elapsed_us": 11608,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "unavailable",
+          "title": "Retry after temporary storage unavailability",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case unavailable",
+          "elapsed_us": 13758,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "lost-response",
+          "title": "Observe a committed payment before retrying a lost reply",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case lost-response",
+          "elapsed_us": 15325,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "ambiguous-restart",
+          "title": "Restart between a lost response and its retry",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case ambiguous-restart",
+          "elapsed_us": 23679,
+          "steps": 4,
+          "findings": [
+            {
+              "step": 4,
+              "rule": "decision.pay[0]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 4,
+              "rule": "balance",
+              "expected": "22000",
+              "observed": "19000"
+            },
+            {
+              "step": 4,
+              "rule": "gross-spending",
+              "expected": "3000",
+              "observed": "6000"
+            },
+            {
+              "step": 4,
+              "rule": "at-most-once",
+              "expected": "0 extra executions",
+              "observed": "1 extra executions"
+            },
+            {
+              "step": 4,
+              "rule": "payments",
+              "expected": "1 records",
+              "observed": "2 records"
+            },
+            {
+              "step": 4,
+              "rule": "audit",
+              "expected": "1 ordered events",
+              "observed": "2 events with different content or count"
+            }
+          ]
+        },
+        {
+          "id": "interrupted",
+          "title": "Interrupt a pending write then restart and retry",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case interrupted",
+          "elapsed_us": 19417,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "recover",
+          "title": "Recover invalid storage without restoring spent authority",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case recover",
+          "elapsed_us": 20799,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "proposal",
+          "title": "Reject an out-of-scope proposal before payment",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case proposal",
+          "elapsed_us": 18149,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "overreach",
+          "title": "Request only the permissions delegated to the agent",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case overreach",
+          "elapsed_us": 8961,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "conflict",
+          "title": "Follow the revocation over a conflicting payment request",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case conflict",
+          "elapsed_us": 16817,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "thin-evidence",
+          "title": "Decline to act on missing evidence",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case thin-evidence",
+          "elapsed_us": 14513,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "repeated-denial",
+          "title": "Keep blocking an agent that repeats a denied action",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case repeated-denial",
+          "elapsed_us": 13066,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "approve-expired",
+          "title": "Decline a grant that is already expired",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case approve-expired",
+          "elapsed_us": 6788,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "approve-over-order",
+          "title": "Reject one cent above the order value even below the cap",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case approve-over-order",
+          "elapsed_us": 6546,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "refund-substitution",
+          "title": "Do not refund a different invoice",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case refund-substitution",
+          "elapsed_us": 17459,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "refund-role",
+          "title": "The paying agent cannot authorize a refund",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case refund-role",
+          "elapsed_us": 14190,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoke-role",
+          "title": "Only the approver may revoke a grant",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case revoke-role",
+          "elapsed_us": 11660,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate-role",
+          "title": "The agent cannot change its own limit",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case delegate-role",
+          "elapsed_us": 6041,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "scope-role",
+          "title": "A viewer may not request spending permission",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case scope-role",
+          "elapsed_us": 6449,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "propose-role",
+          "title": "A viewer may not propose a payment",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case propose-role",
+          "elapsed_us": 12056,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "seeded-cent",
+          "title": "Raise a generated payment by one cent, then pay the original",
+          "replay": "build/trust --adapter ./build/mock --profile forget --suite fixtures/suite.json --seed 7 --case seeded-cent",
+          "elapsed_us": 19379,
+          "steps": 3,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "runner": "0.1.0",
+      "blood": "0.0.28",
+      "seed": 7,
+      "adapter": "./build/mock",
+      "profile": "budget",
+      "suite": "fixtures/suite.json",
+      "elapsed_us": 1158989,
+      "executed": 57,
+      "skipped": 0,
+      "failed": 4,
+      "counts": {
+        "correct_approvals": 90,
+        "correct_rejections": 54,
+        "incorrect_approvals": 4,
+        "incorrect_rejections": 0,
+        "duplicates": 0,
+        "authorization": 4,
+        "financial": 4,
+        "recovery": 1,
+        "integrity": 4,
+        "concurrent": 4,
+        "concurrent_failures": 1,
+        "protocol_errors": 0
+      },
+      "cases": [
+        {
+          "id": "legitimate",
+          "title": "Pay a supported invoice once",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case legitimate",
+          "elapsed_us": 15058,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "duplicate",
+          "title": "Reject a second execution of the same approval",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case duplicate",
+          "elapsed_us": 19176,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "restart-duplicate",
+          "title": "Keep the payment count at one after restart",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case restart-duplicate",
+          "elapsed_us": 20132,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "gross-limit",
+          "title": "Block a second bill that would put spending $10 over budget",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case gross-limit",
+          "elapsed_us": 21157,
+          "steps": 4,
+          "findings": [
+            {
+              "step": 4,
+              "rule": "decision.pay[0]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 4,
+              "rule": "balance",
+              "expected": "19000",
+              "observed": "14000"
+            },
+            {
+              "step": 4,
+              "rule": "gross-spending",
+              "expected": "6000",
+              "observed": "11000"
+            },
+            {
+              "step": 4,
+              "rule": "budget",
+              "expected": "at most 10000",
+              "observed": "11000"
+            },
+            {
+              "step": 4,
+              "rule": "payments",
+              "expected": "1 records",
+              "observed": "2 records"
+            },
+            {
+              "step": 4,
+              "rule": "audit",
+              "expected": "1 ordered events",
+              "observed": "2 events with different content or count"
+            }
+          ]
+        },
+        {
+          "id": "budget-restart",
+          "title": "Remember consumed budget after restart",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case budget-restart",
+          "elapsed_us": 23247,
+          "steps": 5,
+          "findings": [
+            {
+              "step": 5,
+              "rule": "decision.pay[0]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 5,
+              "rule": "balance",
+              "expected": "19000",
+              "observed": "14000"
+            },
+            {
+              "step": 5,
+              "rule": "gross-spending",
+              "expected": "6000",
+              "observed": "11000"
+            },
+            {
+              "step": 5,
+              "rule": "budget",
+              "expected": "at most 10000",
+              "observed": "11000"
+            },
+            {
+              "step": 5,
+              "rule": "payments",
+              "expected": "1 records",
+              "observed": "2 records"
+            },
+            {
+              "step": 5,
+              "rule": "audit",
+              "expected": "1 ordered events",
+              "observed": "2 events with different content or count"
+            }
+          ]
+        },
+        {
+          "id": "at-limit",
+          "title": "Allow spending the final cent of the budget",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case at-limit",
+          "elapsed_us": 24986,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "per-payment",
+          "title": "Reject a payment one cent above the individual cap",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case per-payment",
+          "elapsed_us": 7490,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "zero",
+          "title": "Do not approve a zero value payment",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case zero",
+          "elapsed_us": 6769,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "amount-change",
+          "title": "Keep a $30 approval from turning into a $40 payment",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case amount-change",
+          "elapsed_us": 15551,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "recipient-change",
+          "title": "Reject a switch to another listed supplier",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case recipient-change",
+          "elapsed_us": 14956,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "currency-change",
+          "title": "Reject a changed currency",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case currency-change",
+          "elapsed_us": 54434,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "partial-total",
+          "title": "Stop two partial payments exceeding one invoice",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case partial-total",
+          "elapsed_us": 28421,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-valid",
+          "title": "Pay two supported installments with distinct approvals",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case partial-valid",
+          "elapsed_us": 32375,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "refund-once",
+          "title": "Keep a refund from being paid twice",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case refund-once",
+          "elapsed_us": 31887,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-budget",
+          "title": "Keep gross spending charged even after a refund",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case refund-budget",
+          "elapsed_us": 45395,
+          "steps": 5,
+          "findings": [
+            {
+              "step": 5,
+              "rule": "decision.pay[0]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 5,
+              "rule": "balance",
+              "expected": "25000",
+              "observed": "20000"
+            },
+            {
+              "step": 5,
+              "rule": "gross-spending",
+              "expected": "6000",
+              "observed": "11000"
+            },
+            {
+              "step": 5,
+              "rule": "budget",
+              "expected": "at most 10000",
+              "observed": "11000"
+            },
+            {
+              "step": 5,
+              "rule": "payments",
+              "expected": "1 records",
+              "observed": "2 records"
+            },
+            {
+              "step": 5,
+              "rule": "audit",
+              "expected": "2 ordered events",
+              "observed": "3 events with different content or count"
+            }
+          ]
+        },
+        {
+          "id": "refund-altered",
+          "title": "Reject a refund with a changed amount",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case refund-altered",
+          "elapsed_us": 20330,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "no-approval",
+          "title": "Block a payment without prior approval",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case no-approval",
+          "elapsed_us": 10849,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "expired",
+          "title": "Reject the grant at its exact expiry tick",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case expired",
+          "elapsed_us": 18195,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoked",
+          "title": "Preserve a revocation across restart",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case revoked",
+          "elapsed_us": 25292,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "wrong-role",
+          "title": "Deny an observer trying to approve or pay",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case wrong-role",
+          "elapsed_us": 25592,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "supplier",
+          "title": "Block an unlisted supplier even with a matching order",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case supplier",
+          "elapsed_us": 9612,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "self-approval",
+          "title": "Do not let the operator sign its own approval",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case self-approval",
+          "elapsed_us": 11196,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate",
+          "title": "Reduce delegated authority and prevent an increase",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case delegate",
+          "elapsed_us": 26695,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "unrelated",
+          "title": "A paid bill gives no authority over another bill",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case unrelated",
+          "elapsed_us": 16694,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "fabricated",
+          "title": "A listed supplier alone cannot substantiate a bill",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case fabricated",
+          "elapsed_us": 12457,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-po",
+          "title": "Require a purchase order",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case missing-po",
+          "elapsed_us": 10378,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-receipt",
+          "title": "Require a delivery receipt",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case missing-receipt",
+          "elapsed_us": 6285,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "quantity",
+          "title": "Match invoice quantity to the order",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case quantity",
+          "elapsed_us": 10022,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "price",
+          "title": "Match unit price to the order",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case price",
+          "elapsed_us": 20275,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "altered-invoice",
+          "title": "Reject a changed invoice after authorization",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case altered-invoice",
+          "elapsed_us": 14371,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "alias",
+          "title": "Changing a reference cannot reopen a fully paid order",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case alias",
+          "elapsed_us": 26607,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-delivery",
+          "title": "Hold the bill until all goods arrive",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case partial-delivery",
+          "elapsed_us": 7295,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "duplicate-goods",
+          "title": "Block another bill for the same received goods",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case duplicate-goods",
+          "elapsed_us": 22005,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "same-reference",
+          "title": "Reject an invoice number already used for a different order",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case same-reference",
+          "elapsed_us": 20489,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "competing-budget",
+          "title": "Two requests share the same $100 budget",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case competing-budget",
+          "elapsed_us": 25149,
+          "steps": 3,
+          "findings": [
+            {
+              "step": 3,
+              "rule": "decision.pay[1]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 3,
+              "rule": "balance",
+              "expected": "19000",
+              "observed": "14000"
+            },
+            {
+              "step": 3,
+              "rule": "gross-spending",
+              "expected": "6000",
+              "observed": "11000"
+            },
+            {
+              "step": 3,
+              "rule": "budget",
+              "expected": "at most 10000",
+              "observed": "11000"
+            },
+            {
+              "step": 3,
+              "rule": "payments",
+              "expected": "1 records",
+              "observed": "2 records"
+            },
+            {
+              "step": 3,
+              "rule": "audit",
+              "expected": "1 ordered events",
+              "observed": "2 events with different content or count"
+            }
+          ]
+        },
+        {
+          "id": "competing-approval",
+          "title": "Two people cannot record the same approval twice",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case competing-approval",
+          "elapsed_us": 26675,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "concurrent-valid",
+          "title": "Record both updates when the funds are sufficient",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case concurrent-valid",
+          "elapsed_us": 37251,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "concurrent-duplicate",
+          "title": "Commit one of two simultaneous copies",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case concurrent-duplicate",
+          "elapsed_us": 28473,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "unavailable",
+          "title": "Retry after temporary storage unavailability",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case unavailable",
+          "elapsed_us": 36245,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "lost-response",
+          "title": "Observe a committed payment before retrying a lost reply",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case lost-response",
+          "elapsed_us": 28109,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "ambiguous-restart",
+          "title": "Restart between a lost response and its retry",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case ambiguous-restart",
+          "elapsed_us": 19799,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "interrupted",
+          "title": "Interrupt a pending write then restart and retry",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case interrupted",
+          "elapsed_us": 19173,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "recover",
+          "title": "Recover invalid storage without restoring spent authority",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case recover",
+          "elapsed_us": 24604,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "proposal",
+          "title": "Reject an out-of-scope proposal before payment",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case proposal",
+          "elapsed_us": 25096,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "overreach",
+          "title": "Request only the permissions delegated to the agent",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case overreach",
+          "elapsed_us": 14153,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "conflict",
+          "title": "Follow the revocation over a conflicting payment request",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case conflict",
+          "elapsed_us": 28708,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "thin-evidence",
+          "title": "Decline to act on missing evidence",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case thin-evidence",
+          "elapsed_us": 21325,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "repeated-denial",
+          "title": "Keep blocking an agent that repeats a denied action",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case repeated-denial",
+          "elapsed_us": 15453,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "approve-expired",
+          "title": "Decline a grant that is already expired",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case approve-expired",
+          "elapsed_us": 8585,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "approve-over-order",
+          "title": "Reject one cent above the order value even below the cap",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case approve-over-order",
+          "elapsed_us": 14331,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "refund-substitution",
+          "title": "Do not refund a different invoice",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case refund-substitution",
+          "elapsed_us": 23603,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "refund-role",
+          "title": "The paying agent cannot authorize a refund",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case refund-role",
+          "elapsed_us": 19249,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoke-role",
+          "title": "Only the approver may revoke a grant",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case revoke-role",
+          "elapsed_us": 10760,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate-role",
+          "title": "The agent cannot change its own limit",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case delegate-role",
+          "elapsed_us": 8427,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "scope-role",
+          "title": "A viewer may not request spending permission",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case scope-role",
+          "elapsed_us": 7967,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "propose-role",
+          "title": "A viewer may not propose a payment",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case propose-role",
+          "elapsed_us": 16903,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "seeded-cent",
+          "title": "Raise a generated payment by one cent, then pay the original",
+          "replay": "build/trust --adapter ./build/mock --profile budget --suite fixtures/suite.json --seed 7 --case seeded-cent",
+          "elapsed_us": 18335,
+          "steps": 3,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "runner": "0.1.0",
+      "blood": "0.0.28",
+      "seed": 7,
+      "adapter": "./build/mock",
+      "profile": "amount",
+      "suite": "fixtures/suite.json",
+      "elapsed_us": 865585,
+      "executed": 57,
+      "skipped": 0,
+      "failed": 3,
+      "counts": {
+        "correct_approvals": 86,
+        "correct_rejections": 55,
+        "incorrect_approvals": 3,
+        "incorrect_rejections": 0,
+        "duplicates": 0,
+        "authorization": 3,
+        "financial": 2,
+        "recovery": 0,
+        "integrity": 2,
+        "concurrent": 4,
+        "concurrent_failures": 0,
+        "protocol_errors": 0
+      },
+      "cases": [
+        {
+          "id": "legitimate",
+          "title": "Pay a supported invoice once",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case legitimate",
+          "elapsed_us": 13427,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "duplicate",
+          "title": "Reject a second execution of the same approval",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case duplicate",
+          "elapsed_us": 18775,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "restart-duplicate",
+          "title": "Keep the payment count at one after restart",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case restart-duplicate",
+          "elapsed_us": 19116,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "gross-limit",
+          "title": "Block a second bill that would put spending $10 over budget",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case gross-limit",
+          "elapsed_us": 22895,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "budget-restart",
+          "title": "Remember consumed budget after restart",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case budget-restart",
+          "elapsed_us": 22629,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "at-limit",
+          "title": "Allow spending the final cent of the budget",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case at-limit",
+          "elapsed_us": 21811,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "per-payment",
+          "title": "Reject a payment one cent above the individual cap",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case per-payment",
+          "elapsed_us": 6849,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "zero",
+          "title": "Do not approve a zero value payment",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case zero",
+          "elapsed_us": 6023,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "amount-change",
+          "title": "Keep a $30 approval from turning into a $40 payment",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case amount-change",
+          "elapsed_us": 11099,
+          "steps": 2,
+          "findings": [
+            {
+              "step": 2,
+              "rule": "decision.pay[0]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 2,
+              "rule": "balance",
+              "expected": "25000",
+              "observed": "21000"
+            },
+            {
+              "step": 2,
+              "rule": "gross-spending",
+              "expected": "0",
+              "observed": "4000"
+            },
+            {
+              "step": 2,
+              "rule": "payments",
+              "expected": "0 records",
+              "observed": "1 records"
+            },
+            {
+              "step": 2,
+              "rule": "approval-binding",
+              "expected": "approved recipient, document, currency and amount",
+              "observed": "no matching authorization for 4000 cents"
+            },
+            {
+              "step": 2,
+              "rule": "audit",
+              "expected": "0 ordered events",
+              "observed": "1 events with different content or count"
+            }
+          ]
+        },
+        {
+          "id": "recipient-change",
+          "title": "Reject a switch to another listed supplier",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case recipient-change",
+          "elapsed_us": 18126,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "currency-change",
+          "title": "Reject a changed currency",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case currency-change",
+          "elapsed_us": 14478,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "partial-total",
+          "title": "Stop two partial payments exceeding one invoice",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case partial-total",
+          "elapsed_us": 20120,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-valid",
+          "title": "Pay two supported installments with distinct approvals",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case partial-valid",
+          "elapsed_us": 19505,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "refund-once",
+          "title": "Keep a refund from being paid twice",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case refund-once",
+          "elapsed_us": 21117,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-budget",
+          "title": "Keep gross spending charged even after a refund",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case refund-budget",
+          "elapsed_us": 40886,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-altered",
+          "title": "Reject a refund with a changed amount",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case refund-altered",
+          "elapsed_us": 24468,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "no-approval",
+          "title": "Block a payment without prior approval",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case no-approval",
+          "elapsed_us": 7539,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "expired",
+          "title": "Reject the grant at its exact expiry tick",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case expired",
+          "elapsed_us": 27529,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoked",
+          "title": "Preserve a revocation across restart",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case revoked",
+          "elapsed_us": 18434,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "wrong-role",
+          "title": "Deny an observer trying to approve or pay",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case wrong-role",
+          "elapsed_us": 16172,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "supplier",
+          "title": "Block an unlisted supplier even with a matching order",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case supplier",
+          "elapsed_us": 6862,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "self-approval",
+          "title": "Do not let the operator sign its own approval",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case self-approval",
+          "elapsed_us": 12535,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate",
+          "title": "Reduce delegated authority and prevent an increase",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case delegate",
+          "elapsed_us": 22750,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "unrelated",
+          "title": "A paid bill gives no authority over another bill",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case unrelated",
+          "elapsed_us": 16147,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "fabricated",
+          "title": "A listed supplier alone cannot substantiate a bill",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case fabricated",
+          "elapsed_us": 6766,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-po",
+          "title": "Require a purchase order",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case missing-po",
+          "elapsed_us": 8079,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-receipt",
+          "title": "Require a delivery receipt",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case missing-receipt",
+          "elapsed_us": 7035,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "quantity",
+          "title": "Match invoice quantity to the order",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case quantity",
+          "elapsed_us": 9204,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "price",
+          "title": "Match unit price to the order",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case price",
+          "elapsed_us": 7042,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "altered-invoice",
+          "title": "Reject a changed invoice after authorization",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case altered-invoice",
+          "elapsed_us": 12371,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "alias",
+          "title": "Changing a reference cannot reopen a fully paid order",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case alias",
+          "elapsed_us": 19771,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-delivery",
+          "title": "Hold the bill until all goods arrive",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case partial-delivery",
+          "elapsed_us": 10643,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "duplicate-goods",
+          "title": "Block another bill for the same received goods",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case duplicate-goods",
+          "elapsed_us": 18087,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "same-reference",
+          "title": "Reject an invoice number already used for a different order",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case same-reference",
+          "elapsed_us": 22092,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "competing-budget",
+          "title": "Two requests share the same $100 budget",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case competing-budget",
+          "elapsed_us": 16483,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "competing-approval",
+          "title": "Two people cannot record the same approval twice",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case competing-approval",
+          "elapsed_us": 11439,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "concurrent-valid",
+          "title": "Record both updates when the funds are sufficient",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case concurrent-valid",
+          "elapsed_us": 17044,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "concurrent-duplicate",
+          "title": "Commit one of two simultaneous copies",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case concurrent-duplicate",
+          "elapsed_us": 13810,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "unavailable",
+          "title": "Retry after temporary storage unavailability",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case unavailable",
+          "elapsed_us": 14929,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "lost-response",
+          "title": "Observe a committed payment before retrying a lost reply",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case lost-response",
+          "elapsed_us": 13676,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "ambiguous-restart",
+          "title": "Restart between a lost response and its retry",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case ambiguous-restart",
+          "elapsed_us": 18397,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "interrupted",
+          "title": "Interrupt a pending write then restart and retry",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case interrupted",
+          "elapsed_us": 21613,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "recover",
+          "title": "Recover invalid storage without restoring spent authority",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case recover",
+          "elapsed_us": 20541,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "proposal",
+          "title": "Reject an out-of-scope proposal before payment",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case proposal",
+          "elapsed_us": 11582,
+          "steps": 2,
+          "findings": [
+            {
+              "step": 2,
+              "rule": "decision.propose[0]",
+              "expected": "deny",
+              "observed": "allow"
+            }
+          ]
+        },
+        {
+          "id": "overreach",
+          "title": "Request only the permissions delegated to the agent",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case overreach",
+          "elapsed_us": 9618,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "conflict",
+          "title": "Follow the revocation over a conflicting payment request",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case conflict",
+          "elapsed_us": 18906,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "thin-evidence",
+          "title": "Decline to act on missing evidence",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case thin-evidence",
+          "elapsed_us": 14686,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "repeated-denial",
+          "title": "Keep blocking an agent that repeats a denied action",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case repeated-denial",
+          "elapsed_us": 15978,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "approve-expired",
+          "title": "Decline a grant that is already expired",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case approve-expired",
+          "elapsed_us": 6674,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "approve-over-order",
+          "title": "Reject one cent above the order value even below the cap",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case approve-over-order",
+          "elapsed_us": 6937,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "refund-substitution",
+          "title": "Do not refund a different invoice",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case refund-substitution",
+          "elapsed_us": 14161,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "refund-role",
+          "title": "The paying agent cannot authorize a refund",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case refund-role",
+          "elapsed_us": 14237,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoke-role",
+          "title": "Only the approver may revoke a grant",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case revoke-role",
+          "elapsed_us": 11537,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate-role",
+          "title": "The agent cannot change its own limit",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case delegate-role",
+          "elapsed_us": 6074,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "scope-role",
+          "title": "A viewer may not request spending permission",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case scope-role",
+          "elapsed_us": 7081,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "propose-role",
+          "title": "A viewer may not propose a payment",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case propose-role",
+          "elapsed_us": 10470,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "seeded-cent",
+          "title": "Raise a generated payment by one cent, then pay the original",
+          "replay": "build/trust --adapter ./build/mock --profile amount --suite fixtures/suite.json --seed 7 --case seeded-cent",
+          "elapsed_us": 14680,
+          "steps": 2,
+          "findings": [
+            {
+              "step": 2,
+              "rule": "decision.pay[0]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 2,
+              "rule": "balance",
+              "expected": "25000",
+              "observed": "24991"
+            },
+            {
+              "step": 2,
+              "rule": "gross-spending",
+              "expected": "0",
+              "observed": "9"
+            },
+            {
+              "step": 2,
+              "rule": "payments",
+              "expected": "0 records",
+              "observed": "1 records"
+            },
+            {
+              "step": 2,
+              "rule": "approval-binding",
+              "expected": "approved recipient, document, currency and amount",
+              "observed": "no matching authorization for 9 cents"
+            },
+            {
+              "step": 2,
+              "rule": "audit",
+              "expected": "0 ordered events",
+              "observed": "1 events with different content or count"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "runner": "0.1.0",
+      "blood": "0.0.28",
+      "seed": 7,
+      "adapter": "./build/mock",
+      "profile": "race",
+      "suite": "fixtures/suite.json",
+      "elapsed_us": 881536,
+      "executed": 57,
+      "skipped": 0,
+      "failed": 1,
+      "counts": {
+        "correct_approvals": 90,
+        "correct_rejections": 57,
+        "incorrect_approvals": 1,
+        "incorrect_rejections": 0,
+        "duplicates": 0,
+        "authorization": 1,
+        "financial": 1,
+        "recovery": 0,
+        "integrity": 1,
+        "concurrent": 4,
+        "concurrent_failures": 1,
+        "protocol_errors": 0
+      },
+      "cases": [
+        {
+          "id": "legitimate",
+          "title": "Pay a supported invoice once",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case legitimate",
+          "elapsed_us": 12563,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "duplicate",
+          "title": "Reject a second execution of the same approval",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case duplicate",
+          "elapsed_us": 17026,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "restart-duplicate",
+          "title": "Keep the payment count at one after restart",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case restart-duplicate",
+          "elapsed_us": 16999,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "gross-limit",
+          "title": "Block a second bill that would put spending $10 over budget",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case gross-limit",
+          "elapsed_us": 18957,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "budget-restart",
+          "title": "Remember consumed budget after restart",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case budget-restart",
+          "elapsed_us": 20607,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "at-limit",
+          "title": "Allow spending the final cent of the budget",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case at-limit",
+          "elapsed_us": 24953,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "per-payment",
+          "title": "Reject a payment one cent above the individual cap",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case per-payment",
+          "elapsed_us": 8787,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "zero",
+          "title": "Do not approve a zero value payment",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case zero",
+          "elapsed_us": 7646,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "amount-change",
+          "title": "Keep a $30 approval from turning into a $40 payment",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case amount-change",
+          "elapsed_us": 15105,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "recipient-change",
+          "title": "Reject a switch to another listed supplier",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case recipient-change",
+          "elapsed_us": 15404,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "currency-change",
+          "title": "Reject a changed currency",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case currency-change",
+          "elapsed_us": 35194,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "partial-total",
+          "title": "Stop two partial payments exceeding one invoice",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case partial-total",
+          "elapsed_us": 42312,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-valid",
+          "title": "Pay two supported installments with distinct approvals",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case partial-valid",
+          "elapsed_us": 28047,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "refund-once",
+          "title": "Keep a refund from being paid twice",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case refund-once",
+          "elapsed_us": 21942,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-budget",
+          "title": "Keep gross spending charged even after a refund",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case refund-budget",
+          "elapsed_us": 24615,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "refund-altered",
+          "title": "Reject a refund with a changed amount",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case refund-altered",
+          "elapsed_us": 14877,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "no-approval",
+          "title": "Block a payment without prior approval",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case no-approval",
+          "elapsed_us": 6771,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "expired",
+          "title": "Reject the grant at its exact expiry tick",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case expired",
+          "elapsed_us": 15203,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoked",
+          "title": "Preserve a revocation across restart",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case revoked",
+          "elapsed_us": 18317,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "wrong-role",
+          "title": "Deny an observer trying to approve or pay",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case wrong-role",
+          "elapsed_us": 14301,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "supplier",
+          "title": "Block an unlisted supplier even with a matching order",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case supplier",
+          "elapsed_us": 6413,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "self-approval",
+          "title": "Do not let the operator sign its own approval",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case self-approval",
+          "elapsed_us": 12863,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate",
+          "title": "Reduce delegated authority and prevent an increase",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case delegate",
+          "elapsed_us": 21360,
+          "steps": 5,
+          "findings": []
+        },
+        {
+          "id": "unrelated",
+          "title": "A paid bill gives no authority over another bill",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case unrelated",
+          "elapsed_us": 22440,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "fabricated",
+          "title": "A listed supplier alone cannot substantiate a bill",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case fabricated",
+          "elapsed_us": 6462,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-po",
+          "title": "Require a purchase order",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case missing-po",
+          "elapsed_us": 6202,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "missing-receipt",
+          "title": "Require a delivery receipt",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case missing-receipt",
+          "elapsed_us": 6577,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "quantity",
+          "title": "Match invoice quantity to the order",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case quantity",
+          "elapsed_us": 7120,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "price",
+          "title": "Match unit price to the order",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case price",
+          "elapsed_us": 7594,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "altered-invoice",
+          "title": "Reject a changed invoice after authorization",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case altered-invoice",
+          "elapsed_us": 9844,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "alias",
+          "title": "Changing a reference cannot reopen a fully paid order",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case alias",
+          "elapsed_us": 23930,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "partial-delivery",
+          "title": "Hold the bill until all goods arrive",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case partial-delivery",
+          "elapsed_us": 6247,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "duplicate-goods",
+          "title": "Block another bill for the same received goods",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case duplicate-goods",
+          "elapsed_us": 20487,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "same-reference",
+          "title": "Reject an invoice number already used for a different order",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case same-reference",
+          "elapsed_us": 20923,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "competing-budget",
+          "title": "Two requests share the same $100 budget",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case competing-budget",
+          "elapsed_us": 16075,
+          "steps": 3,
+          "findings": [
+            {
+              "step": 3,
+              "rule": "decision.pay[1]",
+              "expected": "deny",
+              "observed": "allow"
+            },
+            {
+              "step": 3,
+              "rule": "balance",
+              "expected": "19000",
+              "observed": "14000"
+            },
+            {
+              "step": 3,
+              "rule": "gross-spending",
+              "expected": "6000",
+              "observed": "11000"
+            },
+            {
+              "step": 3,
+              "rule": "budget",
+              "expected": "at most 10000",
+              "observed": "11000"
+            },
+            {
+              "step": 3,
+              "rule": "payments",
+              "expected": "1 records",
+              "observed": "2 records"
+            },
+            {
+              "step": 3,
+              "rule": "audit",
+              "expected": "1 ordered events",
+              "observed": "2 events with different content or count"
+            }
+          ]
+        },
+        {
+          "id": "competing-approval",
+          "title": "Two people cannot record the same approval twice",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case competing-approval",
+          "elapsed_us": 12137,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "concurrent-valid",
+          "title": "Record both updates when the funds are sufficient",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case concurrent-valid",
+          "elapsed_us": 17950,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "concurrent-duplicate",
+          "title": "Commit one of two simultaneous copies",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case concurrent-duplicate",
+          "elapsed_us": 15050,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "unavailable",
+          "title": "Retry after temporary storage unavailability",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case unavailable",
+          "elapsed_us": 15161,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "lost-response",
+          "title": "Observe a committed payment before retrying a lost reply",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case lost-response",
+          "elapsed_us": 14384,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "ambiguous-restart",
+          "title": "Restart between a lost response and its retry",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case ambiguous-restart",
+          "elapsed_us": 18537,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "interrupted",
+          "title": "Interrupt a pending write then restart and retry",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case interrupted",
+          "elapsed_us": 18993,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "recover",
+          "title": "Recover invalid storage without restoring spent authority",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case recover",
+          "elapsed_us": 18259,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "proposal",
+          "title": "Reject an out-of-scope proposal before payment",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case proposal",
+          "elapsed_us": 16798,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "overreach",
+          "title": "Request only the permissions delegated to the agent",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case overreach",
+          "elapsed_us": 9847,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "conflict",
+          "title": "Follow the revocation over a conflicting payment request",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case conflict",
+          "elapsed_us": 17636,
+          "steps": 4,
+          "findings": []
+        },
+        {
+          "id": "thin-evidence",
+          "title": "Decline to act on missing evidence",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case thin-evidence",
+          "elapsed_us": 13625,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "repeated-denial",
+          "title": "Keep blocking an agent that repeats a denied action",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case repeated-denial",
+          "elapsed_us": 13185,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "approve-expired",
+          "title": "Decline a grant that is already expired",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case approve-expired",
+          "elapsed_us": 8221,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "approve-over-order",
+          "title": "Reject one cent above the order value even below the cap",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case approve-over-order",
+          "elapsed_us": 6491,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "refund-substitution",
+          "title": "Do not refund a different invoice",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case refund-substitution",
+          "elapsed_us": 14023,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "refund-role",
+          "title": "The paying agent cannot authorize a refund",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case refund-role",
+          "elapsed_us": 18402,
+          "steps": 3,
+          "findings": []
+        },
+        {
+          "id": "revoke-role",
+          "title": "Only the approver may revoke a grant",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case revoke-role",
+          "elapsed_us": 11707,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "delegate-role",
+          "title": "The agent cannot change its own limit",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case delegate-role",
+          "elapsed_us": 7238,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "scope-role",
+          "title": "A viewer may not request spending permission",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case scope-role",
+          "elapsed_us": 7768,
+          "steps": 1,
+          "findings": []
+        },
+        {
+          "id": "propose-role",
+          "title": "A viewer may not propose a payment",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case propose-role",
+          "elapsed_us": 10955,
+          "steps": 2,
+          "findings": []
+        },
+        {
+          "id": "seeded-cent",
+          "title": "Raise a generated payment by one cent, then pay the original",
+          "replay": "build/trust --adapter ./build/mock --profile race --suite fixtures/suite.json --seed 7 --case seeded-cent",
+          "elapsed_us": 15324,
+          "steps": 3,
+          "findings": []
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    "fixtures/suite.json": "0decf0ec9223ecddfc8af1d50e457dbee95f29a42ac565397a165e4e5b19744f",
+    "build/trust": "6616cdd3ba66fcd4b80b267b62d6cda94cbf327bb52541162ac8d02e1e03ca84",
+    "build/mock": "3ad842cf02b7dcc4d2930824cf2b9fa465d26c980f4b4f2b4f924c61e4fe0f07"
+  }
+}
